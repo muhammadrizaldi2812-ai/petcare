@@ -102,24 +102,17 @@ if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
             display: grid;
             grid-template-columns: 1fr 420px;
             gap: 20px;
-            height: calc(100vh - 120px);
+            height: calc(100vh - 124px);
         }
-        .catalog-container {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-            overflow: hidden;
-        }
+        .catalog-container,
         .cart-container {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
+            background: #ffffff;
+            border: 1px solid var(--border-subtle, #e2e8f0);
+            border-radius: 20px;
+            padding: 22px;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            box-shadow: var(--shadow-card, 0 4px 20px rgba(15, 23, 42, 0.03));
             overflow: hidden;
         }
         .filter-tabs {
@@ -127,47 +120,58 @@ if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
             gap: 8px;
             overflow-x: auto;
             padding-bottom: 10px;
-            margin-bottom: 15px;
+            margin-bottom: 16px;
         }
         .filter-pill {
-            padding: 6px 14px;
+            padding: 7px 14px;
             border-radius: 9999px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--border-subtle, #e2e8f0);
             background: #f8fafc;
             color: #475569;
-            font-size: 0.85rem;
+            font-family: inherit;
+            font-size: 0.84rem;
             cursor: pointer;
             white-space: nowrap;
-            font-weight: 500;
+            font-weight: 600;
+            transition: all 0.18s ease;
+        }
+        .filter-pill:hover {
+            border-color: #cbd5e1;
+            color: var(--text-primary, #0f172a);
         }
         .filter-pill.active {
-            background: #0284c7;
-            color: white;
-            border-color: #0284c7;
+            background: linear-gradient(135deg, var(--color-primary, #0284c7), var(--color-primary-dark, #0369a1));
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 6px 14px -3px rgba(2, 132, 199, 0.4);
         }
         .product-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 15px;
+            grid-auto-rows: 152px;
+            align-content: start;
+            gap: 14px;
             overflow-y: auto;
             flex: 1;
             padding-right: 5px;
         }
         .product-item-card {
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 14px;
+            height: 152px;
+            border: 1px solid var(--border-subtle, #e2e8f0);
+            border-radius: 16px;
+            padding: 15px;
             cursor: pointer;
-            transition: all 0.15s;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            background: #ffffff;
+            background: #f8fafc;
         }
         .product-item-card:hover {
-            border-color: #0284c7;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(2, 132, 199, 0.15);
+            background: #ffffff;
+            border-color: rgba(2, 132, 199, 0.45);
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px -12px rgba(2, 132, 199, 0.28);
         }
         .cart-scroll {
             flex: 1;
@@ -176,16 +180,27 @@ if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
             padding-right: 5px;
         }
         .quick-cash-btn {
-            padding: 6px 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            background: #f8fafc;
+            padding: 7px 11px;
+            border: 1px solid var(--border-subtle, #e2e8f0);
+            border-radius: 10px;
+            background: #ffffff;
+            color: var(--text-primary, #0f172a);
+            font-family: inherit;
             font-size: 0.8rem;
             font-weight: 600;
             cursor: pointer;
+            transition: all 0.16s ease;
         }
         .quick-cash-btn:hover {
-            background: #e2e8f0;
+            background: #f8fafc;
+            border-color: var(--color-primary, #0284c7);
+            color: var(--color-primary, #0284c7);
+        }
+        @media (max-width: 1100px) {
+            .pos-layout {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
         }
     </style>
 </head>

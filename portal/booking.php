@@ -61,16 +61,18 @@ $my_bookings = $inapModel->getCustomerBookings($customer_id);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Booking Online - <?php echo APP_NAME; ?></title>
-    <link rel="stylesheet" href="../assets/css/portal.css">
+    <link rel="stylesheet" href="../assets/css/dynamic.php">
+    <link rel="stylesheet" href="../assets/css/portal.css?v=2.0">
 </head>
 <body class="portal-body">
     <nav class="portal-nav">
         <a href="index.php" class="portal-logo">
-            <span>🐾</span> <?php echo APP_NAME; ?>
+            <span aria-hidden="true" style="display:inline-flex;align-items:center;"><svg style="width:19px;height:19px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"></circle><circle cx="18" cy="8" r="2"></circle><circle cx="20" cy="16" r="2"></circle><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path></svg></span> <?php echo APP_NAME; ?>
         </a>
         <div class="portal-menu">
             <a href="index.php" class="portal-link">Beranda</a>
             <a href="my_pets.php" class="portal-link">Anabul Saya</a>
+            <a href="track.php" class="portal-link">Live Tracking</a>
             <a href="booking.php" class="portal-link active">Booking Online</a>
             <a href="riwayat.php" class="portal-link">Riwayat Struk</a>
             <a href="index.php?action=logout" class="portal-link" style="color: #ef4444;">Keluar</a>
@@ -78,35 +80,39 @@ $my_bookings = $inapModel->getCustomerBookings($customer_id);
     </nav>
 
     <div class="portal-container">
-        <h2 style="margin: 0 0 5px 0; color: #0f172a;">Reservasi Kamar Hotel</h2>
-        <p style="margin: 0 0 20px 0; color: #64748b;">Pesan fasilitas kamar inap anabul secara daring.</p>
+        <div class="portal-page-header">
+            <div>
+                <h2>Reservasi Kamar Hotel</h2>
+                <p>Pesan fasilitas kamar inap anabul secara daring.</p>
+            </div>
+        </div>
 
         <?php if ($message): ?>
-            <div style="background: <?php echo ($message_type === 'success') ? '#dcfce7' : '#fee2e2'; ?>; color: <?php echo ($message_type === 'success') ? '#166534' : '#991b1b'; ?>; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px;">
+            <div class="portal-alert <?php echo ($message_type === 'success') ? 'portal-alert-success' : 'portal-alert-error'; ?>">
                 <?php echo $message; ?>
             </div>
         <?php endif; ?>
 
         <?php if (empty($my_pets)): ?>
-            <div class="portal-card" style="text-align: center; padding: 30px;">
-                <p style="color: #64748b;">Anda belum memiliki profil hewan peliharaan.</p>
+            <div class="portal-empty">
+                <p style="margin-bottom: 16px;">Anda belum memiliki profil hewan peliharaan.</p>
                 <a href="my_pets.php" class="portal-btn">+ Daftarkan Anabul Dulu</a>
             </div>
         <?php else: ?>
             <div style="max-width: 720px; margin: 0 auto;">
                 <!-- Form Booking Pet Hotel -->
                 <div class="portal-card">
-                    <h3 style="margin-top: 0; color: #0284c7; display: flex; align-items: center; gap: 8px;">
-                        <span>🏨</span> Booking Pet Hotel
+                    <h3 style="margin: 0 0 6px; color: var(--portal-ink); font-weight: 800; display: flex; align-items: center; gap: 8px;">
+                        <span aria-hidden="true" style="display:inline-flex;align-items:center;color:var(--portal-primary);"><svg style="width:20px;height:20px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"></path><path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"></path></svg></span> Booking Pet Hotel
                     </h3>
-                    <p style="font-size: 0.85rem; color: #64748b;">Lihat nama paket, harga per malam, deskripsi, dan fasilitas setelah memilih kamar.</p>
+                    <p style="font-size: 0.88rem; color: var(--portal-muted); margin: 0 0 20px;">Lihat nama paket, harga per malam, deskripsi, dan fasilitas setelah memilih kamar.</p>
 
                     <form method="POST">
                         <input type="hidden" name="booking_type" value="hotel">
 
-                        <div style="margin-bottom: 12px;">
-                            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Pilih Anabul Tamu</label>
-                            <select name="id_hewan" required style="width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <div class="portal-form-group">
+                            <label class="portal-label">Pilih Anabul Tamu</label>
+                            <select name="id_hewan" required>
                                 <?php foreach ($my_pets as $pet): ?>
                                     <option value="<?php echo $pet['id_hewan']; ?>">
                                         <?php echo htmlspecialchars($pet['nama_hewan']); ?> (<?php echo $pet['spesies']; ?>)
@@ -115,9 +121,9 @@ $my_bookings = $inapModel->getCustomerBookings($customer_id);
                             </select>
                         </div>
 
-                        <div style="margin-bottom: 12px;">
-                            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Pilih Kamar / Kandang Ready</label>
-                            <select name="id_kandang" required style="width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <div class="portal-form-group">
+                            <label class="portal-label">Pilih Kamar / Kandang Ready</label>
+                            <select name="id_kandang" required>
                                 <?php foreach ($cages as $cg): ?>
                                     <?php $package = getHotelPackageDetails($cg['ukuran']); ?>
                                     <option value="<?php echo $cg['id_kandang']; ?>" data-description="<?php echo htmlspecialchars($package['description'], ENT_QUOTES); ?>" data-facilities="<?php echo htmlspecialchars(implode(' · ', $package['facilities']), ENT_QUOTES); ?>">
@@ -125,25 +131,25 @@ $my_bookings = $inapModel->getCustomerBookings($customer_id);
                                     </option>
                                 <?php endforeach; ?>
                             </select>
-                            <div id="customerPackageDetails" style="margin-top: 8px; padding: 10px 12px; background: #f8fafc; border-radius: 8px; color: #475569; font-size: .88rem;">
+                            <div id="customerPackageDetails" class="portal-info-box">
                                 Pilih kamar untuk melihat deskripsi dan fasilitas paket.
                             </div>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+                        <div class="portal-form-row">
                             <div>
-                                <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Waktu Masuk</label>
-                                <input type="datetime-local" name="tgl_masuk" required value="<?php echo date('Y-m-d\TH:i'); ?>" style="width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                                <label class="portal-label">Waktu Masuk</label>
+                                <input type="datetime-local" name="tgl_masuk" required value="<?php echo date('Y-m-d\TH:i'); ?>">
                             </div>
                             <div>
-                                <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Estimasi Keluar</label>
-                                <input type="datetime-local" name="tgl_estimasi_keluar" required value="<?php echo date('Y-m-d\TH:i', strtotime('+2 days')); ?>" style="width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                                <label class="portal-label">Estimasi Keluar</label>
+                                <input type="datetime-local" name="tgl_estimasi_keluar" required value="<?php echo date('Y-m-d\TH:i', strtotime('+2 days')); ?>">
                             </div>
                         </div>
 
-                        <div style="margin-bottom: 15px;">
-                            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Pilihan Pakan</label>
-                            <select name="opsi_pakan" style="width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <div class="portal-form-group" style="margin-bottom: 20px;">
+                            <label class="portal-label">Pilihan Pakan</label>
+                            <select name="opsi_pakan">
                                 <option value="Bawa_Mandiri">Bawa Mandiri (Gratis)</option>
                                 <option value="Disediakan_Toko">Disediakan Toko (+Rp 20.000/hari)</option>
                             </select>
@@ -152,34 +158,33 @@ $my_bookings = $inapModel->getCustomerBookings($customer_id);
                         <button type="submit" class="portal-btn" style="width: 100%;">Ajukan Booking Hotel</button>
                     </form>
                 </div>
-
             </div>
 
             <!-- Riwayat Booking Saya -->
             <div class="portal-card" style="margin-top: 10px;">
-                <h3 style="margin-top: 0;">📜 Riwayat Reservasi Hotel Saya</h3>
-                <div style="overflow-x: auto;">
-                    <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                <h3 style="margin: 0 0 16px; font-weight: 800; color: var(--portal-ink); display: inline-flex; align-items: center; gap: 8px;"><svg style="width:18px;height:18px;stroke:var(--portal-primary);stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg> Riwayat Reservasi Hotel Saya</h3>
+                <div class="portal-table-wrap">
+                    <table class="portal-table">
                         <thead>
-                            <tr style="border-bottom: 2px solid #e2e8f0; text-align: left;">
-                                <th style="padding: 8px;">Anabul</th>
-                                <th style="padding: 8px;">Kamar</th>
-                                <th style="padding: 8px;">Waktu Inap</th>
-                                <th style="padding: 8px;">Opsi Pakan</th>
-                                <th style="padding: 8px;">Status</th>
+                            <tr>
+                                <th>Anabul</th>
+                                <th>Kamar</th>
+                                <th>Waktu Inap</th>
+                                <th>Opsi Pakan</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php foreach ($my_bookings as $b): ?>
-                            <tr style="border-bottom: 1px solid #f1f5f9;">
-                                <td style="padding: 10px 8px;"><strong><?php echo htmlspecialchars($b['nama_hewan']); ?></strong></td>
-                                <td style="padding: 10px 8px;"><?php echo htmlspecialchars($b['nomor_kandang']); ?> (<?php echo $b['ukuran']; ?>)</td>
-                                <td style="padding: 10px 8px;">
+                            <tr>
+                                <td><strong><?php echo htmlspecialchars($b['nama_hewan']); ?></strong></td>
+                                <td><?php echo htmlspecialchars($b['nomor_kandang']); ?> (<?php echo $b['ukuran']; ?>)</td>
+                                <td>
                                     <?php echo formatTanggalWaktu($b['tgl_masuk']); ?> s/d <?php echo formatTanggalWaktu($b['tgl_estimasi_keluar']); ?>
                                 </td>
-                                <td style="padding: 10px 8px;"><?php echo str_replace('_', ' ', $b['opsi_pakan']); ?></td>
-                                <td style="padding: 10px 8px;">
-                                    <span style="background: #e2e8f0; padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 0.8rem;">
+                                <td><?php echo str_replace('_', ' ', $b['opsi_pakan']); ?></td>
+                                <td>
+                                    <span class="portal-badge portal-badge-info">
                                         <?php echo $b['status_inap']; ?>
                                     </span>
                                 </td>
@@ -187,7 +192,7 @@ $my_bookings = $inapModel->getCustomerBookings($customer_id);
                             <?php endforeach; ?>
                             <?php if (empty($my_bookings)): ?>
                             <tr>
-                                <td colspan="5" style="text-align: center; color: #94a3b8; padding: 20px;">
+                                <td colspan="5" style="text-align: center; color: #94a3b8; padding: 28px;">
                                     Belum ada riwayat reservasi hotel.
                                 </td>
                             </tr>

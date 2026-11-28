@@ -210,7 +210,7 @@ class Inap {
     }
 
     public function getCustomerBookings($id_customer) {
-        $query = "SELECT r.*, h.nama_hewan, k.nomor_kandang, k.ukuran
+        $query = "SELECT r.*, h.nama_hewan, h.spesies, h.ras, h.catatan_alergi, k.nomor_kandang, k.ukuran, k.tarif_per_malam
                   FROM " . $this->table_name . " r
                   JOIN hewan_peliharaan h ON r.id_hewan = h.id_hewan
                   JOIN kandang k ON r.id_kandang = k.id_kandang
@@ -219,6 +219,51 @@ class Inap {
 
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':id_customer', $id_customer);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function ensureTrackingTable() {
+        $sql = "CREATE TABLE IF NOT EXISTS log_perawatan_inap (
+            id_log INT AUTO_INCREMENT PRIMARY KEY,
+            id_inap INT NOT NULL,
+            id_user INT NULL,
+            kategori ENUM('Makan', 'Aktivitas', 'Kesehatan', 'Kebersihan', 'Catatan') NOT NULL DEFAULT 'Aktivitas',
+            kondisi VARCHAR(60) NOT NULL DEFAULT 'Sehat & Aktif',
+            catatan TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (id_inap) REFERENCES reservasi_inap(id_inap) ON DELETE CASCADE,
+            INDEX idx_log_inap_created (id_inap, created_at)
+        ) ENGINE=InnoDB";
+        $this->conn->exec($sql);
+    }
+
+    public function addCareLog($id_inap, $id_user, $kategori, $kondisi, $catatan) {
+        $this->ensureTrackingTable();
+        $allowedKategori = ['Makan', 'Aktivitas', 'Kesehatan', 'Kebersihan', 'Catatan'];
+        if (!in_array($kategori, $allowedKategori, true)) {
+            $kategori = 'Aktivitas';
+        }
+        $query = "INSERT INTO log_perawatan_inap (id_inap, id_user, kategori, kondisi, catatan)
+                  VALUES (:id_inap, :id_user, :kategori, :kondisi, :catatan)";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':id_inap', $id_inap, PDO::PARAM_INT);
+        $stmt->bindParam(':id_user', $id_user, PDO::PARAM_INT);
+        $stmt->bindParam(':kategori', $kategori);
+        $stmt->bindParam(':kondisi', $kondisi);
+        $stmt->bindParam(':catatan', $catatan);
+        return $stmt->execute();
+    }
+
+    public function getCareLogs($id_inap) {
+        $this->ensureTrackingTable();
+        $query = "SELECT l.*, u.nama as nama_staf
+                  FROM log_perawatan_inap l
+                  LEFT JOIN users u ON l.id_user = u.id_user
+                  WHERE l.id_inap = :id_inap
+                  ORDER BY l.created_at DESC, l.id_log DESC";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':id_inap', $id_inap, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }

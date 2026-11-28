@@ -68,7 +68,7 @@ $stats = $kandangModel->getOccupancyStats();
             <div class="content">
                 <div class="page-header">
                     <div>
-                        <h1 class="page-title"><i class="bi bi-door-open-fill"></i> Fasilitas Kamar & Kandang</h1>
+                        <h1 class="page-title"><i class="bi bi-door-open"></i> Fasilitas Kamar & Kandang</h1>
                         <div class="breadcrumb-nav">Monitoring Unit Kamar Pet Hotel, Kategori Ukuran & Tarif Sewa</div>
                     </div>
                     <div class="page-actions">
@@ -86,7 +86,7 @@ $stats = $kandangModel->getOccupancyStats();
                 <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr) !important; margin-bottom: 25px;">
                     <div class="stat-card card-primary">
                         <div class="stat-icon bg-primary-soft">
-                            <i class="bi bi-door-closed-fill"></i>
+                            <i class="bi bi-door-closed"></i>
                         </div>
                         <div class="stat-details">
                             <span class="stat-label">Total Unit Kamar</span>
@@ -95,7 +95,7 @@ $stats = $kandangModel->getOccupancyStats();
                     </div>
                     <div class="stat-card card-success">
                         <div class="stat-icon bg-success-soft">
-                            <i class="bi bi-check-circle-fill"></i>
+                            <i class="bi bi-check-circle"></i>
                         </div>
                         <div class="stat-details">
                             <span class="stat-label">Kamar Tersedia</span>
@@ -104,7 +104,7 @@ $stats = $kandangModel->getOccupancyStats();
                     </div>
                     <div class="stat-card card-warning">
                         <div class="stat-icon bg-warning-soft">
-                            <i class="bi bi-heart-fill"></i>
+                            <i class="bi bi-heart"></i>
                         </div>
                         <div class="stat-details">
                             <span class="stat-label">Kamar Terisi (Tamu)</span>
@@ -152,7 +152,7 @@ $stats = $kandangModel->getOccupancyStats();
                                 </td>
                                 <td>
                                     <?php if (!empty($row['active_guest_name'])): ?>
-                                        <strong>🐾 <?php echo htmlspecialchars($row['active_guest_name']); ?></strong>
+                                        <strong><i class="bi bi-heart"></i> <?php echo htmlspecialchars($row['active_guest_name']); ?></strong>
                                     <?php else: ?>
                                         <span style="color: #94a3b8;">- Kosong -</span>
                                     <?php endif; ?>

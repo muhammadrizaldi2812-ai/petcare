@@ -104,7 +104,7 @@ $allRetailItems = $barangModel->getRetailAndRepack();
                                 <label for="filter">Status Kategori Stok</label>
                                 <select id="filter" name="filter" class="form-control" onchange="this.form.submit()">
                                     <option value="all" <?php echo $filter === 'all' ? 'selected' : ''; ?>>Semua Produk Ritel & Repack</option>
-                                    <option value="low_stock" <?php echo $filter === 'low_stock' ? 'selected' : ''; ?>>⚠️ Stok Menipis (&le; 5 item)</option>
+                                    <option value="low_stock" <?php echo $filter === 'low_stock' ? 'selected' : ''; ?>>Stok Menipis (&le; 5 item)</option>
                                     <option value="repack" <?php echo $filter === 'repack' ? 'selected' : ''; ?>>Kemasan Repack Eceran Saja</option>
                                     <option value="retail" <?php echo $filter === 'retail' ? 'selected' : ''; ?>>Karung / Pabrikan Saja</option>
                                 </select>
@@ -123,7 +123,7 @@ $allRetailItems = $barangModel->getRetailAndRepack();
                     <!-- Stock Adjustment Form -->
                     <div class="data-card">
                         <div class="data-card-body">
-                            <h3 style="margin-top: 0; font-size: 1.1rem;">⚖️ Koreksi / Opname Stok</h3>
+                            <h3 style="margin-top: 0; font-size: 1.1rem;"><i class="bi bi-sliders"></i> Koreksi / Opname Stok</h3>
                             <form method="POST">
                                 <input type="hidden" name="action" value="adjust_stock">
                                 
@@ -201,7 +201,7 @@ $allRetailItems = $barangModel->getRetailAndRepack();
                                     </td>
                                     <td>
                                         <?php if ($isLow): ?>
-                                            <span class="badge badge-danger">⚠️ Stok Menipis</span>
+                                            <span class="badge badge-danger"><i class="bi bi-exclamation-triangle"></i> Stok Menipis</span>
                                         <?php else: ?>
                                             <span class="badge badge-success">Aman (Ready)</span>
                                         <?php endif; ?>

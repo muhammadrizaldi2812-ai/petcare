@@ -56,13 +56,13 @@ while ($d = $details->fetch(PDO::FETCH_ASSOC)) {
             ← <?php echo $customer_view ? 'Kembali ke Riwayat' : 'Kembali ke Kasir'; ?>
         </a>
         <button onclick="window.print()" style="flex: 1; background: #0284c7; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold;">
-            🖨️ Cetak Struk
+            <svg style="width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none;vertical-align:middle;margin-right:4px;" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect width="12" height="8" x="6" y="14"></rect></svg> Cetak Struk
         </button>
     </div>
 
     <div class="receipt-container">
         <div class="receipt-header">
-            <h2>🐾 <?php echo htmlspecialchars($nama_toko); ?></h2>
+            <h2><?php echo htmlspecialchars($nama_toko); ?></h2>
             <p><?php echo htmlspecialchars($alamat_toko); ?></p>
             <p>Telp: <?php echo htmlspecialchars($telepon_toko); ?></p>
         </div>

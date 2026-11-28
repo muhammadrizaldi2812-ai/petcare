@@ -7,8 +7,11 @@ $user_role = $_SESSION['user_role'] ?? 'guest';
 <nav class="sidebar" id="mainSidebar">
     <div class="sidebar-header">
         <a href="dashboard.php" class="sidebar-brand">
-            <span class="brand-icon">
-                <i class="bi bi-heart-pulse-fill"></i>
+            <span class="brand-icon" aria-hidden="true">
+                <svg style="width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24">
+                    <circle cx="11" cy="4" r="2"></circle><circle cx="18" cy="8" r="2"></circle><circle cx="20" cy="16" r="2"></circle>
+                    <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path>
+                </svg>
             </span>
             <div class="brand-text-wrap">
                 <span class="brand-title">PetCare <span class="brand-tag">POS</span></span>
@@ -26,7 +29,7 @@ $user_role = $_SESSION['user_role'] ?? 'guest';
         <li class="nav-item">
             <a href="dashboard.php" class="nav-link <?php echo ($current_page === 'dashboard.php') ? 'active' : ''; ?>" title="Dashboard Analitik">
                 <div class="nav-link-content">
-                    <i class="bi bi-grid-1x2-fill"></i>
+                    <i class="bi bi-grid-1x2"></i>
                     <span class="nav-text">Dashboard Analitik</span>
                 </div>
             </a>
@@ -58,7 +61,7 @@ $user_role = $_SESSION['user_role'] ?? 'guest';
         <li class="nav-item">
             <a href="customer.php" class="nav-link <?php echo ($current_page === 'customer.php') ? 'active' : ''; ?>" title="Pelanggan & Hewan">
                 <div class="nav-link-content">
-                    <i class="bi bi-people-fill"></i>
+                    <i class="bi bi-people"></i>
                     <span class="nav-text">Pelanggan & Anabul</span>
                 </div>
             </a>
@@ -71,7 +74,7 @@ $user_role = $_SESSION['user_role'] ?? 'guest';
         <li class="nav-item">
             <a href="repack.php" class="nav-link <?php echo ($current_page === 'repack.php') ? 'active' : ''; ?>" title="Konversi Repack Pakan">
                 <div class="nav-link-content">
-                    <i class="bi bi-box-seam-fill"></i>
+                    <i class="bi bi-box-seam"></i>
                     <span class="nav-text">Konversi Repack</span>
                 </div>
             </a>
@@ -92,7 +95,7 @@ $user_role = $_SESSION['user_role'] ?? 'guest';
         <li class="nav-item">
             <a href="barang.php" class="nav-link <?php echo ($current_page === 'barang.php') ? 'active' : ''; ?>" title="Master Produk & Jasa">
                 <div class="nav-link-content">
-                    <i class="bi bi-tags-fill"></i>
+                    <i class="bi bi-tags"></i>
                     <span class="nav-text">Produk & Layanan</span>
                 </div>
             </a>
@@ -103,7 +106,7 @@ $user_role = $_SESSION['user_role'] ?? 'guest';
         <li class="nav-item">
             <a href="kandang.php" class="nav-link <?php echo ($current_page === 'kandang.php') ? 'active' : ''; ?>" title="Fasilitas Kandang Hotel">
                 <div class="nav-link-content">
-                    <i class="bi bi-door-open-fill"></i>
+                    <i class="bi bi-door-open"></i>
                     <span class="nav-text">Kamar Pet Hotel</span>
                 </div>
             </a>
@@ -159,7 +162,7 @@ $user_role = $_SESSION['user_role'] ?? 'guest';
         <li class="nav-item">
             <a href="users.php" class="nav-link <?php echo ($current_page === 'users.php') ? 'active' : ''; ?>" title="Manajemen Pengguna">
                 <div class="nav-link-content">
-                    <i class="bi bi-shield-lock-fill"></i>
+                    <i class="bi bi-shield-lock"></i>
                     <span class="nav-text">Staf & Pengguna</span>
                 </div>
             </a>

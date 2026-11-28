@@ -63,4 +63,59 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
     });
+
+    // 6. Sidebar Outline -> Fill Icon on Active & Click
+    const sidebarIconFillMap = {
+        'bi-grid-1x2': 'bi-grid-1x2-fill',
+        'bi-cart3': 'bi-cart-fill',
+        'bi-building': 'bi-building-fill',
+        'bi-people': 'bi-people-fill',
+        'bi-box-seam': 'bi-box-seam-fill',
+        'bi-tags': 'bi-tags-fill',
+        'bi-door-open': 'bi-door-open-fill',
+        'bi-folder2-open': 'bi-folder-fill',
+        'bi-truck': 'bi-truck-front-fill',
+        'bi-shield-lock': 'bi-shield-lock-fill'
+    };
+
+    function setSidebarIconFilled(iconEl, filled) {
+        if (!iconEl) return;
+        let outlineClass = iconEl.dataset.iconOutline;
+        let fillClass = iconEl.dataset.iconFill;
+
+        if (!outlineClass) {
+            for (const cls of iconEl.classList) {
+                if (sidebarIconFillMap[cls]) {
+                    outlineClass = cls;
+                    fillClass = sidebarIconFillMap[cls];
+                    iconEl.dataset.iconOutline = outlineClass;
+                    iconEl.dataset.iconFill = fillClass;
+                    break;
+                }
+            }
+        }
+        if (!outlineClass || !fillClass) return;
+
+        if (filled) {
+            iconEl.classList.remove(outlineClass);
+            iconEl.classList.add(fillClass);
+        } else {
+            iconEl.classList.remove(fillClass);
+            iconEl.classList.add(outlineClass);
+        }
+    }
+
+    if (sidebar) {
+        sidebar.querySelectorAll('.nav-link.active i.bi').forEach(icon => {
+            setSidebarIconFilled(icon, true);
+        });
+
+        sidebar.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function () {
+                sidebar.querySelectorAll('.nav-link i.bi').forEach(ic => setSidebarIconFilled(ic, false));
+                const targetIcon = this.querySelector('i.bi');
+                setSidebarIconFilled(targetIcon, true);
+            });
+        });
+    }
 });

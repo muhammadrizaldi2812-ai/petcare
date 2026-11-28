@@ -144,7 +144,7 @@ function filterProducts(type) {
     cards.forEach(card => {
         const itemType = card.getAttribute('data-type');
         if (type === 'all' || itemType === type) {
-            card.style.display = 'block';
+            card.style.display = 'flex';
         } else {
             card.style.display = 'none';
         }
@@ -170,7 +170,7 @@ function searchProducts(keyword) {
         const matchesCategory = (currentCategory === 'all' || type === currentCategory);
 
         if (matchesSearch && matchesCategory) {
-            card.style.display = 'block';
+            card.style.display = 'flex';
         } else {
             card.style.display = 'none';
         }

@@ -60,8 +60,14 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                                 <label for="end_date">Sampai Tanggal</label>
                                 <input type="date" id="end_date" name="end_date" value="<?php echo $end_date; ?>" class="form-control" required>
                             </div>
+                            <?php
+                            $rekapParams = ['type' => 'pembelian', 'start_date' => $start_date, 'end_date' => $end_date];
+                            $pdfUrl = 'cetak_rekap.php?' . http_build_query($rekapParams);
+                            $excelUrl = 'cetak_rekap.php?' . http_build_query($rekapParams + ['format' => 'excel']);
+                            ?>
                             <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Filter Periode</button>
-                            <button type="button" onclick="window.print()" class="btn btn-secondary"><i class="bi bi-printer"></i> Cetak Rekap</button>
+                            <a href="<?php echo htmlspecialchars($pdfUrl); ?>" target="_blank" class="btn btn-secondary"><i class="bi bi-file-earmark-pdf"></i> Cetak / PDF</a>
+                            <a href="<?php echo htmlspecialchars($excelUrl); ?>" class="btn btn-success"><i class="bi bi-file-earmark-excel"></i> Export Excel</a>
                         </form>
                     </div>
                 </div>

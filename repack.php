@@ -50,26 +50,29 @@ $logsList = $repackModel->readAllLogs();
     <?php require_once 'head_inc.php'; ?>
     <style>
         .repack-card {
-            background: white;
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            margin-bottom: 30px;
+            background: #ffffff;
+            border: 1px solid var(--border-subtle, #e2e8f0);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--shadow-card, 0 4px 20px rgba(15, 23, 42, 0.03));
+            margin-bottom: 28px;
         }
         .calc-preview {
-            background: #f1f5f9;
-            border-left: 4px solid #0284c7;
-            padding: 15px 20px;
-            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle, #e2e8f0);
+            border-left: 4px solid var(--color-primary, #0284c7);
+            padding: 18px 22px;
+            border-radius: 16px;
             margin: 20px 0;
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
+            gap: 16px;
         }
         .calc-val {
-            font-size: 1.25rem;
-            font-weight: bold;
-            color: #0f172a;
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary, #0f172a);
         }
     </style>
 </head>
@@ -85,7 +88,7 @@ $logsList = $repackModel->readAllLogs();
             <div class="content">
                 <div class="page-header">
                     <div>
-                        <h1 class="page-title"><i class="bi bi-box-seam-fill"></i> Modul Konversi Repack Pakan</h1>
+                        <h1 class="page-title"><i class="bi bi-box-seam"></i> Modul Konversi Repack Pakan</h1>
                         <div class="breadcrumb-nav">Pecah Karung Sak Pakan ke Eceran & Pencatatan Susut Gram</div>
                     </div>
                     <div class="page-actions">
@@ -103,7 +106,7 @@ $logsList = $repackModel->readAllLogs();
                 <!-- Form Eksekusi Repack -->
                 <div class="repack-card">
                     <h2 style="margin-top: 0; font-size: 1.3rem; display: flex; align-items: center; gap: 8px;">
-                        <span>📦</span> Form Pemecahan Pakan Karung (Bulk to Retail)
+                        <i class="bi bi-box-seam"></i> Form Pemecahan Pakan Karung (Bulk to Retail)
                     </h2>
                     <p style="color: #64748b; font-size: 0.95rem;">
                         Konversikan karung pakan besar ke kemasan eceran siap jual. Sistem akan otomatis memotong stok karung, menambah stok kemasan eceran, dan mencatat gram susut/tumpahan pakan.
@@ -174,14 +177,14 @@ $logsList = $repackModel->readAllLogs();
                         </div>
 
                         <button type="submit" class="btn btn-primary" style="padding: 12px 25px; font-size: 1rem;">
-                            ⚙️ Eksekusi Konversi & Mutasi Stok
+                            <i class="bi bi-gear"></i> Eksekusi Konversi & Mutasi Stok
                         </button>
                     </form>
                 </div>
 
                 <!-- Riwayat Repack -->
                 <div class="card">
-                    <h2 style="font-size: 1.2rem; margin-top: 0;">📜 Riwayat Log Audit Repack Pakan</h2>
+                    <h2 style="font-size: 1.2rem; margin-top: 0;"><i class="bi bi-journal-text"></i> Riwayat Log Audit Repack Pakan</h2>
                     <div class="table-responsive">
                         <table class="table">
                             <thead>
@@ -212,7 +215,7 @@ $logsList = $repackModel->readAllLogs();
                                             -<?php echo number_format($log['selisih_susut_gram'], 0, ',', '.'); ?> gr
                                         </span>
                                     </td>
-                                    <td>👤 <?php echo htmlspecialchars($log['nama_admin']); ?></td>
+                                    <td><i class="bi bi-person"></i> <?php echo htmlspecialchars($log['nama_admin']); ?></td>
                                 </tr>
                                 <?php endwhile; ?>
 

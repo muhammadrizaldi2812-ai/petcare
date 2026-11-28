@@ -51,7 +51,7 @@ $recentSales = $penjualanModel->readRecent(5);
                         <nav class="breadcrumb-nav"><span>PetCare</span> / <span class="active">Ringkasan Operasional Hari Ini</span></nav>
                     </div>
                     <div class="page-actions">
-                        <a href="penjualan.php" class="btn btn-primary"><i class="bi bi-cart-plus-fill"></i> Buka POS</a>
+                        <a href="penjualan.php" class="btn btn-primary"><i class="bi bi-cart-plus"></i> Buka POS</a>
                     </div>
                 </div>
 
@@ -134,7 +134,7 @@ $recentSales = $penjualanModel->readRecent(5);
                     </div>
                     <div class="page-actions">
                             <a href="penjualan.php" class="btn btn-primary">
-                                <i class="bi bi-cart-plus-fill"></i> Kasir POS Baru
+                                <i class="bi bi-cart-plus"></i> Kasir POS Baru
                             </a>
                             <a href="booking_inap.php" class="btn btn-secondary">
                                 <i class="bi bi-building"></i> Reservasi Hotel
@@ -178,14 +178,14 @@ $recentSales = $penjualanModel->readRecent(5);
                             <span class="stat-label">Okupansi Kamar Hotel</span>
                             <div class="stat-value"><?php echo $occupancy['terisi'] ?? 0; ?> / <?php echo $occupancy['total'] ?? 0; ?> Kamar</div>
                             <span class="stat-pill warning">
-                                <i class="bi bi-check-circle-fill"></i> <?php echo $occupancy['tersedia'] ?? 0; ?> Kamar Tersedia
+                                <i class="bi bi-check-circle"></i> <?php echo $occupancy['tersedia'] ?? 0; ?> Kamar Tersedia
                             </span>
                         </div>
                     </div>
 
                     <div class="stat-card card-danger">
                         <div class="stat-icon bg-danger-soft">
-                            <i class="bi bi-exclamation-octagon-fill"></i>
+                            <i class="bi bi-exclamation-octagon"></i>
                         </div>
                         <div class="stat-details">
                             <span class="stat-label">Peringatan Stok (&le; 5)</span>
@@ -219,7 +219,7 @@ $recentSales = $penjualanModel->readRecent(5);
                     </a>
                     <a href="customer.php" class="quick-tile">
                         <div class="tile-icon" style="background: #d1fae5; color: #059669;">
-                            <i class="bi bi-people-fill"></i>
+                            <i class="bi bi-people"></i>
                         </div>
                         <div class="tile-info">
                             <h4>Pelanggan & Anabul</h4>

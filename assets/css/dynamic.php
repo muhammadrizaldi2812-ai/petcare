@@ -51,22 +51,22 @@ header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');
 }
 
 .btn-primary {
-    background-color: var(--color-primary);
-    border-color: var(--color-primary);
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    border-color: transparent;
 }
 
 .btn-primary:hover {
-    background-color: var(--color-primary-dark);
-    border-color: var(--color-primary-dark);
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    border-color: transparent;
 }
 
 .nav-link.active {
-    color: var(--color-primary);
-    background-color: var(--color-primary-soft);
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
 }
 
 .nav-link.active i {
-    color: var(--color-primary);
+    color: #ffffff;
 }
 
 .stat-icon.primary {

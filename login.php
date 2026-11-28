@@ -44,14 +44,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Login Staf - <?php echo APP_NAME; ?></title>
     <?php require_once 'head_inc.php'; ?>
 </head>
-<body class="login-page">
+<body class="login-page" id="loginSpotlight">
     <div class="login-container">
         <div class="login-box">
             <div class="login-header">
-                <div style="width: 54px; height: 54px; border-radius: 14px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35); margin-bottom: 12px;">
-                    <i class="bi bi-heart-pulse-fill"></i>
+                <div class="login-pill">
+                    <span class="login-pill-dot"></span>
+                    <span>Sistem Kasir &amp; Staf (POS)</span>
                 </div>
-                <h1><?php echo APP_NAME; ?></h1>
+                <div>
+                    <div style="width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, var(--color-primary, #0284c7) 0%, var(--color-primary-dark, #0369a1) 100%); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.45); margin-bottom: 10px;" aria-hidden="true">
+                        <svg style="width: 26px; height: 26px; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24">
+                            <circle cx="11" cy="4" r="2"></circle><circle cx="18" cy="8" r="2"></circle><circle cx="20" cy="16" r="2"></circle>
+                            <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h1><?php echo htmlspecialchars(APP_NAME); ?></h1>
                 <p>Masuk ke portal operasional staf internal</p>
             </div>
 
@@ -83,13 +92,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <p>• Admin: <code>admin</code></p>
                 <p>• Kasir: <code>kasir1</code></p>
 
-                <div style="margin-top: 15px; padding-top: 12px; border-top: 1px dashed #e2e8f0;">
-                    <a href="portal/index.php" style="color: #0284c7; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-                        <i class="bi bi-globe2"></i> Buka Portal Mandiri Pelanggan &rarr;
+                <div style="margin-top: 15px; padding-top: 12px; border-top: 1px dashed #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <a href="index.php" style="color: #64748b; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                        &larr; Beranda
+                    </a>
+                    <a href="portal/index.php" style="color: var(--color-primary, #0284c7); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="bi bi-globe2"></i> Portal Pelanggan &rarr;
                     </a>
                 </div>
             </div>
         </div>
     </div>
+    <script>
+        (function () {
+            var el = document.getElementById('loginSpotlight');
+            if (!el) return;
+            el.addEventListener('mousemove', function (e) {
+                var rect = el.getBoundingClientRect();
+                el.style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
+                el.style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
+            });
+        })();
+    </script>
 </body>
 </html>

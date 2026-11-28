@@ -70,7 +70,7 @@ $categories = $kategoriModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
             <div class="content">
                 <div class="page-header">
                     <div>
-                        <h1 class="page-title"><i class="bi bi-tags-fill"></i> Master Produk</h1>
+                        <h1 class="page-title"><i class="bi bi-tags"></i> Master Produk</h1>
                         <div class="breadcrumb-nav">Kelola katalog produk ritel, pakan repack, dan item kamar</div>
                     </div>
                     <div class="page-actions">
@@ -90,7 +90,7 @@ $categories = $kategoriModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
                     <a href="barang.php" class="btn btn-sm <?php echo empty($tipe_filter) ? 'btn-primary' : 'btn-secondary'; ?>">Semua Tipe</a>
                     <a href="barang.php?tipe=retail" class="btn btn-sm <?php echo ($tipe_filter === 'retail') ? 'btn-primary' : 'btn-secondary'; ?>">Ritel / Karung</a>
                     <a href="barang.php?tipe=repack" class="btn btn-sm <?php echo ($tipe_filter === 'repack') ? 'btn-primary' : 'btn-secondary'; ?>">Repack Eceran</a>
-                    <a href="barang.php?tipe=kandang" class="btn btn-sm <?php echo ($tipe_filter === 'kandang') ? 'btn-primary' : 'btn-secondary'; ?>">🏨 Item Kamar</a>
+                    <a href="barang.php?tipe=kandang" class="btn btn-sm <?php echo ($tipe_filter === 'kandang') ? 'btn-primary' : 'btn-secondary'; ?>"><i class="bi bi-building"></i> Item Kamar</a>
                 </div>
 
                 <div class="data-card">

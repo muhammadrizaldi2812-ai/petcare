@@ -73,20 +73,25 @@ $customersList = $customerModel->readAll();
     <?php require_once 'head_inc.php'; ?>
     <style>
         .customer-card {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 24px;
             margin-bottom: 20px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04);
+            border: 1px solid var(--border-subtle, #e2e8f0);
+            box-shadow: var(--shadow-card, 0 4px 20px rgba(15, 23, 42, 0.03));
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .customer-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow-hover, 0 18px 36px -12px rgba(15, 23, 42, 0.1));
         }
         .customer-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid #f1f5f9;
-            padding-bottom: 12px;
-            margin-bottom: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
             flex-wrap: wrap;
             gap: 10px;
         }
@@ -94,24 +99,30 @@ $customersList = $customerModel->readAll();
             display: flex;
             gap: 12px;
             flex-wrap: wrap;
-            margin-top: 10px;
+            margin-top: 12px;
         }
         .pet-chip {
             background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 10px 14px;
+            border: 1px solid var(--border-subtle, #e2e8f0);
+            border-radius: 14px;
+            padding: 12px 16px;
             font-size: 0.9rem;
             min-width: 220px;
             flex: 1;
+            transition: border-color 0.18s ease, background-color 0.18s ease;
+        }
+        .pet-chip:hover {
+            border-color: rgba(2, 132, 199, 0.35);
+            background: #ffffff;
         }
         .allergy-alert {
             background: #fef2f2;
+            border: 1px solid #fecaca;
             color: #991b1b;
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: 5px 10px;
+            border-radius: 8px;
             font-size: 0.8rem;
-            margin-top: 5px;
+            margin-top: 6px;
             font-weight: 600;
         }
     </style>
@@ -128,11 +139,11 @@ $customersList = $customerModel->readAll();
             <div class="content">
                 <div class="page-header">
                     <div>
-                        <h1 class="page-title"><i class="bi bi-people-fill"></i> Master Pelanggan & Anabul</h1>
+                        <h1 class="page-title"><i class="bi bi-people"></i> Master Pelanggan & Anabul</h1>
                         <div class="breadcrumb-nav">Data Kontak Pemilik, Riwayat Vaksin & Catatan Khusus Alergi Hewan</div>
                     </div>
                     <div class="page-actions">
-                        <button class="btn btn-primary" onclick="openAddCustomerModal()"><i class="bi bi-person-plus-fill"></i> Registrasi Pelanggan & Anabul</button>
+                        <button class="btn btn-primary" onclick="openAddCustomerModal()"><i class="bi bi-person-plus"></i> Registrasi Pelanggan & Anabul</button>
                     </div>
                 </div>
 
@@ -152,10 +163,10 @@ $customersList = $customerModel->readAll();
                         <div class="customer-header">
                             <div>
                                 <h3 style="margin: 0; font-size: 1.15rem; color: #0f172a;">
-                                    👤 <?php echo htmlspecialchars($c['nama_customer']); ?>
+                                    <i class="bi bi-person"></i> <?php echo htmlspecialchars($c['nama_customer']); ?>
                                 </h3>
                                 <div style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">
-                                    📞 <?php echo htmlspecialchars($c['telepon']); ?> • 🏠 <?php echo htmlspecialchars($c['alamat'] ?? 'Alamat belum diisi'); ?>
+                                    <i class="bi bi-telephone"></i> <?php echo htmlspecialchars($c['telepon']); ?> • <i class="bi bi-geo-alt"></i> <?php echo htmlspecialchars($c['alamat'] ?? 'Alamat belum diisi'); ?>
                                 </div>
                             </div>
                             <div style="display: flex; gap: 8px;">
@@ -183,7 +194,7 @@ $customersList = $customerModel->readAll();
                                     <div class="pet-chip">
                                         <div style="display: flex; justify-content: space-between; align-items: center;">
                                             <strong style="font-size: 1rem; color: #0f172a;">
-                                                <?php echo ($p['spesies'] === 'Kucing') ? '🐱' : (($p['spesies'] === 'Anjing') ? '🐶' : '🐾'); ?>
+                                                <img src="<?php echo ($p['spesies'] === 'Kucing') ? 'assets/img/pet-cat-cozy.jpg' : (($p['spesies'] === 'Anjing') ? 'assets/img/pet-dog-comfort.jpg' : 'assets/img/pet-vip-suite.jpg'); ?>" alt="<?php echo htmlspecialchars($p['spesies']); ?>" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 4px;">
                                                 <?php echo htmlspecialchars($p['nama_hewan']); ?>
                                             </strong>
                                             <span class="badge badge-info" style="font-size: 0.75rem;">
@@ -196,7 +207,7 @@ $customersList = $customerModel->readAll();
 
                                         <?php if (!empty($p['catatan_alergi'])): ?>
                                         <div class="allergy-alert">
-                                            ⚠️ Alergi: <?php echo htmlspecialchars($p['catatan_alergi']); ?>
+                                            <i class="bi bi-exclamation-triangle"></i> Alergi: <?php echo htmlspecialchars($p['catatan_alergi']); ?>
                                         </div>
                                         <?php endif; ?>
 

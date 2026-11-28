@@ -15,7 +15,6 @@ $userAvatarInitial = strtoupper(substr($currentUserName, 0, 1));
         <div class="topbar-search">
             <i class="bi bi-search"></i>
             <input type="text" id="globalQuickSearch" placeholder="Cari data, anabul, transaksi..." aria-label="Search">
-            <kbd>Ctrl+K</kbd>
         </div>
     </div>
 

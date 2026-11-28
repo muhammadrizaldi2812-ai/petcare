@@ -7,24 +7,63 @@ echo "<!DOCTYPE html>
 <html lang='id'>
 <head>
     <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
     <title>Instalasi Database - PetCare</title>
+    <link rel='preconnect' href='https://fonts.googleapis.com'>
+    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+    <link href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' rel='stylesheet'>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #1e293b; padding: 40px 20px; }
-        .card { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
-        h1 { color: #0284c7; margin-top: 0; font-size: 24px; }
-        .log-item { padding: 8px 12px; margin-bottom: 8px; border-radius: 6px; font-size: 14px; }
-        .success { background: #dcfce7; color: #166534; }
-        .warning { background: #fef9c3; color: #854d0e; }
-        .error { background: #fee2e2; color: #991b1b; }
-        .btn { display: inline-block; background: #0284c7; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 15px; }
-        .btn:hover { background: #0369a1; }
-        ul { padding-left: 20px; font-size: 14px; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background:
+                radial-gradient(600px circle at 50% 0%, rgba(2, 132, 199, 0.12), transparent 60%),
+                linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            color: #0f172a;
+            padding: 48px 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .card {
+            max-width: 640px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            padding: 36px 32px;
+            border-radius: 22px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 24px 48px -18px rgba(15, 23, 42, 0.1);
+        }
+        h1 { color: #0f172a; margin-top: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; }
+        .log-item { padding: 10px 14px; margin-bottom: 10px; border-radius: 12px; font-size: 14px; border: 1px solid transparent; }
+        .success { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+        .warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+        .error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            padding: 12px 22px;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 15px;
+            box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.45);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 12px 26px -4px rgba(2, 132, 199, 0.55); }
+        ul { padding-left: 20px; font-size: 14px; color: #334155; }
+        code { background: #f1f5f9; padding: 2px 6px; border-radius: 6px; font-size: 13px; color: #0369a1; }
     </style>
 </head>
 <body>
 <div class='card'>";
 
-echo "<h1>🐾 Instalasi Database - PetCare System</h1>";
+echo "<h1>Instalasi Database - PetCare System</h1>";
 
 // Gunakan variabel MYSQL* dari Railway, dengan fallback untuk Laragon lokal.
 $host = getenv('MYSQLHOST') ?: (getenv('DB_HOST') ?: 'localhost');
@@ -39,13 +78,13 @@ try {
     $pdo = new PDO("mysql:host=$host;port=$port", $username, $password);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     
-    echo "<div class='log-item success'>✅ Koneksi ke MySQL Server berhasil!</div>";
+    echo "<div class='log-item success'>[OK] Koneksi ke MySQL Server berhasil!</div>";
     
     // Railway memberi user akses ke database yang sudah dibuat; user lokal boleh membuatnya.
     if (!$isRemoteDatabase) {
         $pdo->exec("CREATE DATABASE IF NOT EXISTS `$db_name` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
     }
-    echo "<div class='log-item success'>✅ Database '$db_name' siap digunakan!</div>";
+    echo "<div class='log-item success'>[OK] Database '$db_name' siap digunakan!</div>";
     
     // Pilih database
     $pdo->exec("USE `$db_name`");
@@ -70,7 +109,7 @@ try {
                 $pdo->exec($stmt);
             } catch (PDOException $e) {
                 if (strpos($e->getMessage(), 'already exists') === false) {
-                    echo "<div class='log-item warning'>⚠️ Warning: " . htmlspecialchars($e->getMessage()) . "</div>";
+                    echo "<div class='log-item warning'>[WARN] Warning: " . htmlspecialchars($e->getMessage()) . "</div>";
                 }
             }
         }
@@ -92,7 +131,7 @@ try {
                 MODIFY status_inap ENUM('Booking', 'Check-In', 'Menunggu_Pembayaran', 'Selesai', 'Batal')
                 NOT NULL DEFAULT 'Check-In'");
     
-    echo "<div class='log-item success'>✅ Seluruh tabel dan data awal PetCare berhasil diimpor!</div>";
+    echo "<div class='log-item success'>[OK] Seluruh tabel dan data awal PetCare berhasil diimpor!</div>";
     
     // Validasi instalasi
     $test_pdo = new PDO("mysql:host=$host;port=$port;dbname=$db_name;charset=utf8mb4", $username, $password);
@@ -103,13 +142,13 @@ try {
     $itemCount = $test_pdo->query("SELECT COUNT(*) FROM barang")->fetchColumn();
     
     echo "<div class='log-item success'>
-            📊 <strong>Data Terverifikasi:</strong><br>
+            <strong>Data Terverifikasi:</strong><br>
             • User Staff: $userCount akun<br>
             • Fasilitas Kandang: $cageCount unit<br>
             • Produk / Item kamar: $itemCount item
           </div>";
     
-    echo "<h3>🎉 Instalasi Sukses!</h3>";
+    echo "<h3>Instalasi Sukses!</h3>";
     echo "<p><strong>Akun Staf Internal (Password: <code>password</code>):</strong></p>";
     echo "<ul>
             <li><strong>Admin:</strong> <code>admin</code></li>
@@ -127,7 +166,7 @@ try {
           </div>";
     
 } catch (Exception $e) {
-    echo "<div class='log-item error'>❌ Error: " . htmlspecialchars($e->getMessage()) . "</div>";
+    echo "<div class='log-item error'>[ERROR] Error: " . htmlspecialchars($e->getMessage()) . "</div>";
     echo "<p><strong>Troubleshooting:</strong></p>";
     echo "<ul>
             <li>Pastikan Laragon MySQL service sudah dijalankan (Status: Started)</li>

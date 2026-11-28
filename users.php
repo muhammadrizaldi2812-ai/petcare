@@ -7,6 +7,12 @@ require_once 'models/User.php';
 $database = new Database();
 $db = $database->getConnection();
 
+// Upgrade database lama yang belum memiliki kolom email untuk akun staf.
+$emailColumn = $db->query("SHOW COLUMNS FROM users LIKE 'email'")->fetch(PDO::FETCH_ASSOC);
+if (!$emailColumn) {
+    $db->exec("ALTER TABLE users ADD COLUMN email VARCHAR(150) NULL AFTER username");
+}
+
 $user = new User($db);
 
 $message = '';
@@ -60,7 +66,7 @@ if ($_POST) {
                     $message = 'User berhasil dihapus!';
                     $message_type = 'success';
                 } else {
-                    $message = 'Gagal menghapus user!';
+                    $message = 'User tidak dapat dihapus karena masih terhubung dengan data lain, seperti antrean grooming. Riwayat tersebut tetap dipertahankan.';
                     $message_type = 'error';
                 }
                 break;
@@ -108,7 +114,7 @@ $stmt = $user->readAll();
             <div class="content">
                 <div class="page-header">
                     <div>
-                        <h1 class="page-title"><i class="bi bi-shield-lock-fill"></i> Manajemen Pengguna & Hak Akses</h1>
+                        <h1 class="page-title"><i class="bi bi-shield-lock"></i> Manajemen Pengguna & Hak Akses</h1>
                         <div class="breadcrumb-nav">Kelola Akun Administrator dan Kasir POS</div>
                     </div>
                 </div>
@@ -186,7 +192,7 @@ $stmt = $user->readAll();
                                 <td><?php echo $row['id']; ?></td>
                                 <td><?php echo $row['username']; ?></td>
                                 <td><?php echo $row['nama_lengkap']; ?></td>
-                                <td><?php echo $row['email'] ?: '-'; ?></td>
+                                <td><?php echo htmlspecialchars($row['email'] ?: '-', ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td>
                                     <span class="badge <?php
                                         echo $row['role'] === 'admin' ? 'badge-danger' :

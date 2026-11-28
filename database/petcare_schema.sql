@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
     id_user INT AUTO_INCREMENT PRIMARY KEY,
     nama VARCHAR(100) NOT NULL,
     username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(150) NULL,
     password VARCHAR(255) NOT NULL,
     role ENUM('admin', 'kasir') NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

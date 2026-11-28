@@ -79,7 +79,7 @@ $settings = $pengaturan->getAll();
                             <input type="hidden" name="action" value="update">
                             
                             <h3 style="margin-top: 0; color: #0284c7; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px;">
-                                🏢 Informasi PetCare & Toko
+                                <i class="bi bi-shop"></i> Informasi PetCare & Toko
                             </h3>
                         <div class="form-group" style="margin-bottom: 15px;">
                             <label for="nama_toko">Nama Usaha / PetCare</label>
@@ -106,7 +106,7 @@ $settings = $pengaturan->getAll();
                         </div>
 
                         <h3 style="color: #0284c7; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px;">
-                            🏨 Pengaturan Denda Pet Hotel
+                            <i class="bi bi-building"></i> Pengaturan Denda Pet Hotel
                         </h3>
                         <div style="margin-bottom: 25px;">
                             <div class="form-group">
@@ -118,7 +118,7 @@ $settings = $pengaturan->getAll();
                         </div>
 
                         <h3 style="color: #0284c7; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px;">
-                            🧾 Footer Struk Kasir
+                            <i class="bi bi-receipt"></i> Footer Struk Kasir
                         </h3>
                         <div class="form-group" style="margin-bottom: 25px;">
                             <label for="footer_struk">Pesan Bawah Nota</label>
@@ -126,7 +126,7 @@ $settings = $pengaturan->getAll();
                         </div>
 
                         <h3 style="color: #0284c7; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px;">
-                            🎨 Palet Warna Tema (Dynamic CSS)
+                            <i class="bi bi-palette"></i> Palet Warna Tema (Dynamic CSS)
                         </h3>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;">
                             <div class="form-group">
@@ -156,7 +156,7 @@ $settings = $pengaturan->getAll();
                         </div>
 
                         <button type="submit" class="btn btn-primary" style="padding: 12px 25px; font-size: 1rem;">
-                            💾 Simpan Seluruh Pengaturan
+                            <i class="bi bi-save"></i> Simpan Seluruh Pengaturan
                         </button>
                     </form>
                     </div>

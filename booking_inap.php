@@ -27,7 +27,26 @@ $hourly_penalty_rate = (float)($pengaturanModel->get('tarif_denda_overstay_per_j
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
-    if ($current_role !== 'kasir') {
+    if ($action === 'add_care_log') {
+        $id_inap = (int)($_POST['id_inap'] ?? 0);
+        $kategori = trim($_POST['kategori'] ?? 'Aktivitas');
+        $kondisi = sanitizeInput($_POST['kondisi'] ?? 'Sehat & Aktif');
+        $catatan = sanitizeInput($_POST['catatan'] ?? '');
+        $id_user = (int)($_SESSION['user_id'] ?? 0);
+
+        if ($id_inap > 0 && $catatan !== '') {
+            if ($inapModel->addCareLog($id_inap, $id_user, $kategori, $kondisi, $catatan)) {
+                $message = 'Update kondisi harian anabul berhasil dicatat ke Live Tracking pelanggan.';
+                $message_type = 'success';
+            } else {
+                $message = 'Gagal menyimpan catatan kondisi harian.';
+                $message_type = 'error';
+            }
+        } else {
+            $message = 'Catatan perawatan tidak boleh kosong.';
+            $message_type = 'error';
+        }
+    } elseif ($current_role !== 'kasir') {
         $message = 'Mode admin hanya untuk monitoring. Hanya kasir yang dapat mengubah booking dan status inap.';
         $message_type = 'error';
     } elseif ($action === 'create_booking') {
@@ -97,36 +116,48 @@ $pets = $hewanModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
     <?php require_once 'head_inc.php'; ?>
     <style>
         .stay-card {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 15px;
-            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 22px 24px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-subtle, #e2e8f0);
+            box-shadow: var(--shadow-card, 0 4px 20px rgba(15, 23, 42, 0.03));
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 20px;
             flex-wrap: wrap;
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .stay-card:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow-hover, 0 18px 36px -12px rgba(15, 23, 42, 0.1));
         }
         .stay-info h4 {
-            margin: 0 0 5px 0;
-            font-size: 1.15rem;
-            color: #0f172a;
+            margin: 0 0 6px 0;
+            font-size: 1.12rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary, #0f172a);
         }
         .overstay-badge {
-            background: #fee2e2;
+            background: #fef2f2;
             color: #b91c1c;
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 0.8rem;
+            border: 1px solid #fecaca;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
             font-weight: 700;
-            display: inline-block;
-            margin-top: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 6px;
             animation: pulse 2s infinite;
         }
         @keyframes pulse {
             0%, 100% { opacity: 1; }
-            50% { opacity: 0.6; }
+            50% { opacity: 0.65; }
         }
     </style>
 </head>
@@ -183,21 +214,21 @@ $pets = $hewanModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
                     <div class="stay-card" style="<?php echo $isOverstay ? 'border-left: 6px solid #ef4444;' : ''; ?>">
                         <div class="stay-info">
                             <h4>
-                                <?php echo ($stay['spesies'] === 'Kucing') ? '🐱' : '🐶'; ?>
+                                <img src="<?php echo ($stay['spesies'] === 'Kucing') ? 'assets/img/pet-cat-cozy.jpg' : 'assets/img/pet-dog-comfort.jpg'; ?>" alt="<?php echo htmlspecialchars($stay['spesies']); ?>" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 4px;">
                                 <?php echo htmlspecialchars($stay['nama_hewan']); ?> 
                                 <span style="font-size: 0.9rem; font-weight: normal; color: #64748b;">(Pemilik: <?php echo htmlspecialchars($stay['nama_customer']); ?> - <?php echo htmlspecialchars($stay['customer_telepon']); ?>)</span>
                             </h4>
                             <div style="font-size: 0.9rem; color: #475569; display: flex; gap: 20px; flex-wrap: wrap; margin-top: 6px;">
-                                <span>🏠 <strong>Kamar:</strong> <?php echo htmlspecialchars($stay['nomor_kandang']); ?> (<?php echo htmlspecialchars($stay['ukuran']); ?> - <?php echo formatCurrency($stay['tarif_per_malam']); ?>/malam)</span>
-                                <span>🍱 <strong>Pakan:</strong> <?php echo str_replace('_', ' ', $stay['opsi_pakan']); ?></span>
-                                <span>📥 <strong>Masuk:</strong> <?php echo formatTanggalWaktu($stay['tgl_masuk']); ?></span>
-                                <span>📤 <strong>Est. Keluar:</strong> <?php echo formatTanggalWaktu($stay['tgl_estimasi_keluar']); ?></span>
-                                <span>💰 <strong>DP:</strong> <?php echo formatCurrency($stay['uang_muka_dp']); ?></span>
+                                <span><i class="bi bi-house-door text-primary"></i> <strong>Kamar:</strong> <?php echo htmlspecialchars($stay['nomor_kandang']); ?> (<?php echo htmlspecialchars($stay['ukuran']); ?> - <?php echo formatCurrency($stay['tarif_per_malam']); ?>/malam)</span>
+                                <span><i class="bi bi-cup-hot text-primary"></i> <strong>Pakan:</strong> <?php echo str_replace('_', ' ', $stay['opsi_pakan']); ?></span>
+                                <span><i class="bi bi-box-arrow-in-right text-primary"></i> <strong>Masuk:</strong> <?php echo formatTanggalWaktu($stay['tgl_masuk']); ?></span>
+                                <span><i class="bi bi-box-arrow-right text-primary"></i> <strong>Est. Keluar:</strong> <?php echo formatTanggalWaktu($stay['tgl_estimasi_keluar']); ?></span>
+                                <span><i class="bi bi-wallet2 text-primary"></i> <strong>DP:</strong> <?php echo formatCurrency($stay['uang_muka_dp']); ?></span>
                             </div>
 
                             <?php if ($isOverstay): ?>
                                 <div class="overstay-badge">
-                                    ⚠️ OVERSTAY TERDETEKSI: Telat <?php echo $overstayHours; ?> Jam (Estimasi Denda: +<?php echo formatCurrency($dendaEst); ?>)
+                                    <i class="bi bi-exclamation-triangle"></i> OVERSTAY TERDETEKSI: Telat <?php echo $overstayHours; ?> Jam (Estimasi Denda: +<?php echo formatCurrency($dendaEst); ?>)
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -223,12 +254,19 @@ $pets = $hewanModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
                                     <button type="submit" class="btn btn-sm btn-danger">Batal</button>
                                 </form>
                             <?php elseif ($current_role === 'kasir' && $stay['status_inap'] === 'Check-In'): ?>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick='openCareLogModal(<?php echo (int)$stay['id_inap']; ?>, <?php echo json_encode($stay['nama_hewan']); ?>)'>
+                                    <i class="bi bi-journal-plus"></i> Update Kondisi
+                                </button>
                                 <button class="btn btn-sm btn-info" onclick='openCheckoutModal(<?php echo $stay['id_inap']; ?>, <?php echo json_encode($stay); ?>)'>
                                     Proses Check-Out & Hitung Denda
                                 </button>
                             <?php elseif ($current_role === 'kasir' && $stay['status_inap'] === 'Menunggu_Pembayaran'): ?>
                                 <a class="btn btn-sm btn-primary" href="penjualan.php?stay_checkout=<?php echo (int)$stay['id_inap']; ?>">Lanjutkan Pembayaran</a>
-                            <?php elseif ($current_role === 'admin' && in_array($stay['status_inap'], ['Booking', 'Check-In', 'Menunggu_Pembayaran'], true)): ?>
+                            <?php elseif ($current_role === 'admin' && $stay['status_inap'] === 'Check-In'): ?>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick='openCareLogModal(<?php echo (int)$stay['id_inap']; ?>, <?php echo json_encode($stay['nama_hewan']); ?>)'>
+                                    <i class="bi bi-journal-plus"></i> Update Kondisi
+                                </button>
+                            <?php elseif ($current_role === 'admin' && in_array($stay['status_inap'], ['Booking', 'Menunggu_Pembayaran'], true)): ?>
                                 <small style="color: #64748b;">Hanya monitoring</small>
                             <?php endif; ?>
                         </div>
@@ -442,6 +480,59 @@ $pets = $hewanModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
         }
     </script>
     <?php endif; ?>
+
+    <!-- Modal Update Kondisi Harian (Live Tracking Pelanggan) -->
+    <div id="careLogModal" class="modal">
+        <div class="modal-content" style="max-width: 480px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="margin: 0; font-size: 1.15rem;"><i class="bi bi-journal-plus text-primary"></i> Update Kondisi Anabul</h3>
+                <button type="button" onclick="document.getElementById('careLogModal').style.display='none'" style="background: none; border: none; font-size: 22px; color: #64748b; cursor: pointer;">&times;</button>
+            </div>
+            <p id="careLogPetLabel" style="margin: 0 0 14px; font-size: 0.9rem; color: #475569;"></p>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_care_log">
+                <input type="hidden" name="id_inap" id="careLogInapId" value="">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="careKategori">Kategori</label>
+                        <select id="careKategori" name="kategori" class="form-control">
+                            <option value="Makan">Makan &amp; Minum</option>
+                            <option value="Aktivitas">Aktivitas / Bermain</option>
+                            <option value="Kesehatan">Kesehatan</option>
+                            <option value="Kebersihan">Kebersihan Kamar</option>
+                            <option value="Catatan">Catatan Umum</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="careKondisi">Status Kondisi</label>
+                        <select id="careKondisi" name="kondisi" class="form-control">
+                            <option value="Sehat & Aktif">Sehat &amp; Aktif</option>
+                            <option value="Nafsu Makan Baik">Nafsu Makan Baik</option>
+                            <option value="Istirahat Nyaman">Istirahat Nyaman</option>
+                            <option value="Perlu Perhatian">Perlu Perhatian</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="careCatatan">Catatan untuk Pemilik</label>
+                    <textarea id="careCatatan" name="catatan" rows="3" class="form-control" required placeholder="Contoh: Makan pagi lahap habis, minum lancar, dan aktif bermain."></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('careLogModal').style.display='none'">Batal</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Kirim ke Live Tracking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openCareLogModal(idInap, namaHewan) {
+            document.getElementById('careLogInapId').value = idInap;
+            document.getElementById('careLogPetLabel').innerHTML = 'Anabul: <strong>' + namaHewan + '</strong> (otomatis tampil di portal pelanggan)';
+            document.getElementById('careCatatan').value = '';
+            document.getElementById('careLogModal').style.display = 'flex';
+        }
+    </script>
     <script src="assets/js/adminator.js"></script>
 </body>
 </html>

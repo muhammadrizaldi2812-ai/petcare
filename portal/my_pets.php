@@ -66,16 +66,18 @@ $my_pets = $customerModel->getPets($customer_id);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Anabul Saya - <?php echo APP_NAME; ?></title>
-    <link rel="stylesheet" href="../assets/css/portal.css">
+    <link rel="stylesheet" href="../assets/css/dynamic.php">
+    <link rel="stylesheet" href="../assets/css/portal.css?v=2.0">
 </head>
 <body class="portal-body">
     <nav class="portal-nav">
         <a href="index.php" class="portal-logo">
-            <span>🐾</span> <?php echo APP_NAME; ?>
+            <span aria-hidden="true" style="display:inline-flex;align-items:center;"><svg style="width:19px;height:19px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"></circle><circle cx="18" cy="8" r="2"></circle><circle cx="20" cy="16" r="2"></circle><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path></svg></span> <?php echo APP_NAME; ?>
         </a>
         <div class="portal-menu">
             <a href="index.php" class="portal-link">Beranda</a>
             <a href="my_pets.php" class="portal-link active">Anabul Saya</a>
+            <a href="track.php" class="portal-link">Live Tracking</a>
             <a href="booking.php" class="portal-link">Booking Online</a>
             <a href="riwayat.php" class="portal-link">Riwayat Struk</a>
             <a href="index.php?action=logout" class="portal-link" style="color: #ef4444;">Keluar</a>
@@ -83,57 +85,59 @@ $my_pets = $customerModel->getPets($customer_id);
     </nav>
 
     <div class="portal-container">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div class="portal-page-header">
             <div>
-                <h2 style="margin: 0; color: #0f172a;">Profil Anabul Peliharaan</h2>
-                <p style="margin: 4px 0 0 0; color: #64748b;">Kelola data alergi, kebiasaan, dan fisik anabul agar perawatan optimal.</p>
+                <h2>Profil Anabul Peliharaan</h2>
+                <p>Kelola data alergi, kebiasaan, dan fisik anabul agar perawatan optimal.</p>
             </div>
             <button class="portal-btn" onclick="openAddModal()">+ Tambah Anabul</button>
         </div>
 
         <?php if ($message): ?>
-            <div style="background: <?php echo ($message_type === 'success') ? '#dcfce7' : '#fee2e2'; ?>; color: <?php echo ($message_type === 'success') ? '#166534' : '#991b1b'; ?>; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px;">
+            <div class="portal-alert <?php echo ($message_type === 'success') ? 'portal-alert-success' : 'portal-alert-error'; ?>">
                 <?php echo $message; ?>
             </div>
         <?php endif; ?>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px;">
             <?php foreach ($my_pets as $pet): ?>
-            <div class="portal-card">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-                    <div>
-                        <h3 style="margin: 0; font-size: 1.3rem; color: #0f172a; display: flex; align-items: center; gap: 6px;">
-                            <?php echo ($pet['spesies'] === 'Kucing') ? '🐱' : '🐶'; ?>
-                            <?php echo htmlspecialchars($pet['nama_hewan']); ?>
-                        </h3>
-                        <small style="color: #64748b;">
-                            <?php echo htmlspecialchars($pet['spesies']); ?> • <?php echo htmlspecialchars($pet['ras'] ?? 'Mix Breed'); ?>
-                        </small>
+            <div class="portal-card" style="margin-bottom: 0; padding: 22px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+                    <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                        <img src="<?php echo ($pet['spesies'] === 'Kucing') ? '../assets/img/pet-cat-cozy.jpg' : '../assets/img/pet-dog-comfort.jpg'; ?>" alt="<?php echo htmlspecialchars($pet['spesies']); ?>" style="width: 52px; height: 52px; min-width: 52px; border-radius: 14px; object-fit: cover; flex-shrink: 0; border: 2px solid #e2e8f0;">
+                        <div style="min-width: 0;">
+                            <h3 style="margin: 0 0 2px; font-size: 1.15rem; font-weight: 800; color: var(--portal-ink); line-height: 1.25;">
+                                <?php echo htmlspecialchars($pet['nama_hewan']); ?>
+                            </h3>
+                            <small style="color: var(--portal-muted); display: block;">
+                                <?php echo htmlspecialchars($pet['spesies']); ?> • <?php echo htmlspecialchars($pet['ras'] ?? 'Mix Breed'); ?>
+                            </small>
+                        </div>
                     </div>
-                    <button class="portal-btn portal-btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" onclick='openEditModal(<?php echo json_encode($pet); ?>)'>
+                    <button class="portal-btn portal-btn-secondary" style="padding: 6px 12px; font-size: 0.8rem; flex-shrink: 0;" onclick='openEditModal(<?php echo json_encode($pet); ?>)'>
                         Edit
                     </button>
                 </div>
 
                 <div style="font-size: 0.9rem; color: #334155; line-height: 1.6;">
-                    <div>⚖️ <strong>Berat Badan:</strong> <?php echo $pet['berat_badan'] ? $pet['berat_badan'] . ' kg' : 'Belum diisi'; ?></div>
-                    <div>🎂 <strong>Tanggal Lahir:</strong> <?php echo $pet['tanggal_lahir'] ? formatTanggal($pet['tanggal_lahir']) : 'Belum diisi'; ?></div>
+                    <div><svg style="width:14px;height:14px;stroke:var(--portal-primary);stroke-width:2;fill:none;vertical-align:-2px;margin-right:4px;" viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M5 8h14"></path><path d="M3 14h6l-3-6-3 6Z"></path><path d="M15 14h6l-3-6-3 6Z"></path></svg><strong>Berat Badan:</strong> <?php echo $pet['berat_badan'] ? $pet['berat_badan'] . ' kg' : 'Belum diisi'; ?></div>
+                    <div><svg style="width:14px;height:14px;stroke:var(--portal-primary);stroke-width:2;fill:none;vertical-align:-2px;margin-right:4px;" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg><strong>Tanggal Lahir:</strong> <?php echo $pet['tanggal_lahir'] ? formatTanggal($pet['tanggal_lahir']) : 'Belum diisi'; ?></div>
                     
                     <?php if (!empty($pet['catatan_alergi'])): ?>
-                    <div style="background: #fef2f2; color: #991b1b; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; margin-top: 10px; font-weight: 600;">
-                        ⚠️ Rekam Alergi: <?php echo htmlspecialchars($pet['catatan_alergi']); ?>
+                    <div class="portal-allergy-box">
+                        <svg style="width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none;vertical-align:-2px;margin-right:4px;" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Rekam Alergi: <?php echo htmlspecialchars($pet['catatan_alergi']); ?>
                     </div>
                     <?php endif; ?>
 
                     <?php if (!empty($pet['catatan_kebiasaan'])): ?>
-                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; margin-top: 8px;">
-                        📝 Karakter: <?php echo htmlspecialchars($pet['catatan_kebiasaan']); ?>
+                    <div class="portal-info-box">
+                        <svg style="width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none;vertical-align:-2px;margin-right:4px;" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>Karakter: <?php echo htmlspecialchars($pet['catatan_kebiasaan']); ?>
                     </div>
                     <?php endif; ?>
                 </div>
 
-                <div style="margin-top: 15px; border-top: 1px solid #f1f5f9; padding-top: 12px; display: flex; gap: 10px;">
-                    <a href="booking.php?pet_id=<?php echo $pet['id_hewan']; ?>" class="portal-btn" style="flex: 1; text-align: center; font-size: 0.85rem; padding: 8px;">
+                <div style="margin-top: 16px; border-top: 1px solid #f1f5f9; padding-top: 14px; display: flex; gap: 10px;">
+                    <a href="booking.php?pet_id=<?php echo $pet['id_hewan']; ?>" class="portal-btn" style="flex: 1; font-size: 0.88rem; padding: 9px 14px;">
                         Booking Kamar
                     </a>
                 </div>
@@ -143,24 +147,24 @@ $my_pets = $customerModel->getPets($customer_id);
     </div>
 
     <!-- Modal Form Tambah / Edit Pet -->
-    <div id="petModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-        <div style="background: white; border-radius: 12px; width: 100%; max-width: 500px; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+    <div id="petModal" class="portal-modal">
+        <div class="portal-modal-content">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h3 id="modalTitle" style="margin: 0;">Tambah Anabul Baru</h3>
-                <button type="button" onclick="closeModal()" style="background: none; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+                <h3 id="modalTitle" style="margin: 0; font-weight: 800; color: var(--portal-ink);">Tambah Anabul Baru</h3>
+                <button type="button" onclick="closeModal()" style="background: none; border: none; font-size: 22px; color: var(--portal-muted); cursor: pointer;">&times;</button>
             </div>
             <form method="POST">
                 <input type="hidden" name="action" id="formAction" value="create">
                 <input type="hidden" name="id_hewan" id="id_hewan" value="">
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div class="portal-form-row">
                     <div>
-                        <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 5px;">Nama Hewan</label>
-                        <input type="text" id="nama_hewan" name="nama_hewan" required style="width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1;" placeholder="Nama anabul">
+                        <label class="portal-label">Nama Hewan</label>
+                        <input type="text" id="nama_hewan" name="nama_hewan" required placeholder="Nama anabul">
                     </div>
                     <div>
-                        <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 5px;">Spesies</label>
-                        <select id="spesies" name="spesies" style="width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                        <label class="portal-label">Spesies</label>
+                        <select id="spesies" name="spesies">
                             <option value="Kucing">Kucing</option>
                             <option value="Anjing">Anjing</option>
                             <option value="Kelinci">Kelinci</option>
@@ -169,30 +173,30 @@ $my_pets = $customerModel->getPets($customer_id);
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div class="portal-form-row">
                     <div>
-                        <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 5px;">Ras</label>
-                        <input type="text" id="ras" name="ras" style="width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1;" placeholder="Persia, Poodle...">
+                        <label class="portal-label">Ras</label>
+                        <input type="text" id="ras" name="ras" placeholder="Persia, Poodle...">
                     </div>
                     <div>
-                        <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 5px;">Berat Badan (kg)</label>
-                        <input type="number" step="0.1" id="berat_badan" name="berat_badan" style="width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1;" placeholder="4.2">
+                        <label class="portal-label">Berat Badan (kg)</label>
+                        <input type="number" step="0.1" id="berat_badan" name="berat_badan" placeholder="4.2">
                     </div>
                 </div>
 
-                <div style="margin-bottom: 12px;">
-                    <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 5px;">Tanggal Lahir / Umur Perkiraan</label>
-                    <input type="date" id="tanggal_lahir" name="tanggal_lahir" style="width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                <div class="portal-form-group">
+                    <label class="portal-label">Tanggal Lahir / Umur Perkiraan</label>
+                    <input type="date" id="tanggal_lahir" name="tanggal_lahir">
                 </div>
 
-                <div style="margin-bottom: 12px;">
-                    <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 5px; color: #b91c1c;">Catatan Alergi / Makanan Pantangan</label>
-                    <input type="text" id="catatan_alergi" name="catatan_alergi" style="width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1;" placeholder="Contoh: Alergi ayam, sensitif shampo wangi">
+                <div class="portal-form-group">
+                    <label class="portal-label portal-label-danger">Catatan Alergi / Makanan Pantangan</label>
+                    <input type="text" id="catatan_alergi" name="catatan_alergi" placeholder="Contoh: Alergi ayam, sensitif shampo wangi">
                 </div>
 
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 5px;">Kebiasaan Khusus / Karakter</label>
-                    <textarea id="catatan_kebiasaan" name="catatan_kebiasaan" rows="2" style="width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1;" placeholder="Suka dielus dagu, agak penakut..."></textarea>
+                <div class="portal-form-group" style="margin-bottom: 20px;">
+                    <label class="portal-label">Kebiasaan Khusus / Karakter</label>
+                    <textarea id="catatan_kebiasaan" name="catatan_kebiasaan" rows="2" placeholder="Suka dielus dagu, agak penakut..."></textarea>
                 </div>
 
                 <div style="display: flex; justify-content: flex-end; gap: 10px;">
