@@ -99,6 +99,28 @@ if (isLoggedIn()) {
             color: #64748b;
             line-height: 1.5;
         }
+        .hotel-section {
+            max-width: 1100px;
+            margin: 0 auto 65px;
+            padding: 0 20px;
+        }
+        .hotel-heading { text-align: center; margin-bottom: 28px; }
+        .hotel-heading h2 { color: #0f172a; margin-bottom: 8px; }
+        .hotel-heading p { color: #64748b; margin: 0; }
+        .hotel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+        .hotel-card {
+            background: white; border: 1px solid #e2e8f0; border-radius: 14px;
+            padding: 24px; box-shadow: 0 8px 22px rgba(15,23,42,.05);
+        }
+        .hotel-card h3 { color: #0f172a; margin: 0 0 8px; }
+        .hotel-price { color: #0284c7; font-size: 1.35rem; font-weight: 800; margin: 12px 0; }
+        .hotel-price small { color: #64748b; font-size: .8rem; font-weight: 500; }
+        .hotel-card p { color: #64748b; line-height: 1.5; min-height: 48px; }
+        .hotel-card ul { color: #334155; padding-left: 20px; line-height: 1.8; margin-bottom: 0; }
     </style>
 </head>
 <body style="background: #f8fafc; margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
@@ -121,6 +143,40 @@ if (isLoggedIn()) {
             </a>
         </div>
     </header>
+
+    <!-- Paket Pet Hotel -->
+    <section class="hotel-section">
+        <div class="hotel-heading">
+            <h2>Pilihan Kamar Pet Hotel</h2>
+            <p>Harga per malam. Pilih kamar sesuai ukuran dan kebutuhan anabul.</p>
+        </div>
+        <div class="hotel-grid">
+            <article class="hotel-card">
+                <h3>Cozy Stay — Small</h3>
+                <div class="hotel-price">Rp50.000 <small>/ malam</small></div>
+                <p>Kamar nyaman untuk anabul berukuran kecil.</p>
+                <ul><li>Ruang istirahat pribadi</li><li>Tempat makan dan minum</li><li>Pembersihan area kamar</li></ul>
+            </article>
+            <article class="hotel-card">
+                <h3>Comfort Stay — Medium</h3>
+                <div class="hotel-price">Rp75.000 <small>/ malam</small></div>
+                <p>Ruang lebih lega untuk anabul ukuran sedang.</p>
+                <ul><li>Kamar lebih luas</li><li>Tempat makan dan minum</li><li>Pembersihan area kamar</li></ul>
+            </article>
+            <article class="hotel-card">
+                <h3>Spacious Stay — Large</h3>
+                <div class="hotel-price">Rp110.000 <small>/ malam</small></div>
+                <p>Kamar ekstra lega untuk anabul berukuran besar.</p>
+                <ul><li>Ruang gerak lebih luas</li><li>Tempat makan dan minum</li><li>Pembersihan area kamar</li></ul>
+            </article>
+            <article class="hotel-card">
+                <h3>VIP Stay — VIP AC</h3>
+                <div class="hotel-price">Rp175.000 <small>/ malam</small></div>
+                <p>Penginapan premium dengan kenyamanan ekstra.</p>
+                <ul><li>Kamar ber-AC</li><li>Tempat makan dan minum</li><li>Pembersihan area kamar</li></ul>
+            </article>
+        </div>
+    </section>
 
     <!-- Fitur Utama -->
     <section class="features-grid">

@@ -1,5 +1,6 @@
 <?php
 require_once 'config/config.php';
+require_once 'config/hotel_packages.php';
 requireRole(['admin']);
 
 require_once 'models/Kandang.php';
@@ -121,6 +122,7 @@ $stats = $kandangModel->getOccupancyStats();
                             <tr>
                                 <th>No. Kamar</th>
                                 <th>Ukuran</th>
+                                <th>Paket & Fasilitas</th>
                                 <th>Tarif per Malam</th>
                                 <th>Status Kamar</th>
                                 <th>Tamu Aktif</th>
@@ -133,6 +135,12 @@ $stats = $kandangModel->getOccupancyStats();
                                 <td><strong><?php echo htmlspecialchars($row['nomor_kandang']); ?></strong></td>
                                 <td>
                                     <span class="badge badge-info"><?php echo htmlspecialchars($row['ukuran']); ?></span>
+                                </td>
+                                <td>
+                                    <?php $package = getHotelPackageDetails($row['ukuran']); ?>
+                                    <strong><?php echo htmlspecialchars($package['name']); ?></strong><br>
+                                    <small><?php echo htmlspecialchars($package['description']); ?></small><br>
+                                    <small><?php echo htmlspecialchars(implode(' · ', $package['facilities'])); ?></small>
                                 </td>
                                 <td><strong><?php echo formatCurrency($row['tarif_per_malam']); ?></strong> / malam</td>
                                 <td>

@@ -9,6 +9,19 @@ if (!defined('APP_NAME')) {
 
 // Konfigurasi session
 if (session_status() === PHP_SESSION_NONE) {
+    // Gunakan cakupan cookie yang sama untuk halaman staf dan portal pelanggan.
+    $sessionCookiePath = parse_url(BASE_URL, PHP_URL_PATH) ?: '/';
+    if (substr($sessionCookiePath, -1) !== '/') {
+        $sessionCookiePath .= '/';
+    }
+    $sessionIsHttps = !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => $sessionCookiePath,
+        'secure' => $sessionIsHttps,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
     session_start();
 }
 

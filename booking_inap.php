@@ -1,5 +1,6 @@
 <?php
 require_once 'config/config.php';
+require_once 'config/hotel_packages.php';
 requireRole(['admin', 'kasir']);
 
 require_once 'models/Inap.php';
@@ -283,11 +284,15 @@ $pets = $hewanModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
                     <select id="id_kandang" name="id_kandang" required class="form-control">
                         <option value="">-- Pilih Kamar Ready --</option>
                         <?php foreach ($availableCages as $c): ?>
-                            <option value="<?php echo $c['id_kandang']; ?>">
-                                <?php echo htmlspecialchars($c['nomor_kandang']); ?> (Ukuran: <?php echo $c['ukuran']; ?> - <?php echo formatCurrency($c['tarif_per_malam']); ?>/malam)
+                            <?php $package = getHotelPackageDetails($c['ukuran']); ?>
+                            <option value="<?php echo $c['id_kandang']; ?>" data-description="<?php echo htmlspecialchars($package['description'], ENT_QUOTES); ?>" data-facilities="<?php echo htmlspecialchars(implode(' · ', $package['facilities']), ENT_QUOTES); ?>">
+                                <?php echo htmlspecialchars($package['name']); ?> — <?php echo htmlspecialchars($c['nomor_kandang']); ?> (<?php echo htmlspecialchars($c['ukuran']); ?> · <?php echo formatCurrency($c['tarif_per_malam']); ?>/malam)
                             </option>
                         <?php endforeach; ?>
                     </select>
+                    <div id="packageDetails" style="margin-top: 8px; padding: 10px 12px; background: #f8fafc; border-radius: 8px; color: #475569; font-size: .88rem;">
+                        Pilih kamar untuk melihat deskripsi dan fasilitas paket.
+                    </div>
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
@@ -367,6 +372,17 @@ $pets = $hewanModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
         function closeCheckoutModal() {
             document.getElementById('checkoutModal').style.display = 'none';
         }
+
+        const roomSelect = document.getElementById('id_kandang');
+        roomSelect.addEventListener('change', function () {
+            const option = this.options[this.selectedIndex];
+            const details = document.getElementById('packageDetails');
+            if (!this.value) {
+                details.textContent = 'Pilih kamar untuk melihat deskripsi dan fasilitas paket.';
+                return;
+            }
+            details.innerHTML = '<strong>' + option.dataset.description + '</strong><br>Fasilitas: ' + option.dataset.facilities;
+        });
 
         function openCheckoutModal(id, stay) {
             document.getElementById('co_id_inap').value = id;

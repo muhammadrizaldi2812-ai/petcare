@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/config/config.php';
+require_once dirname(__DIR__) . '/config/hotel_packages.php';
 require_once dirname(__DIR__) . '/models/Customer.php';
 require_once dirname(__DIR__) . '/models/Inap.php';
 require_once dirname(__DIR__) . '/models/Kandang.php';
@@ -98,7 +99,7 @@ $my_bookings = $inapModel->getCustomerBookings($customer_id);
                     <h3 style="margin-top: 0; color: #0284c7; display: flex; align-items: center; gap: 8px;">
                         <span>🏨</span> Booking Pet Hotel
                     </h3>
-                    <p style="font-size: 0.85rem; color: #64748b;">Fasilitas penitipan bersih, ber-AC, dan pemantauan harian.</p>
+                    <p style="font-size: 0.85rem; color: #64748b;">Lihat nama paket, harga per malam, deskripsi, dan fasilitas setelah memilih kamar.</p>
 
                     <form method="POST">
                         <input type="hidden" name="booking_type" value="hotel">
@@ -118,11 +119,15 @@ $my_bookings = $inapModel->getCustomerBookings($customer_id);
                             <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px;">Pilih Kamar / Kandang Ready</label>
                             <select name="id_kandang" required style="width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1;">
                                 <?php foreach ($cages as $cg): ?>
-                                    <option value="<?php echo $cg['id_kandang']; ?>">
-                                        <?php echo htmlspecialchars($cg['nomor_kandang']); ?> (Ukuran: <?php echo $cg['ukuran']; ?> - <?php echo formatCurrency($cg['tarif_per_malam']); ?>/malam)
+                                    <?php $package = getHotelPackageDetails($cg['ukuran']); ?>
+                                    <option value="<?php echo $cg['id_kandang']; ?>" data-description="<?php echo htmlspecialchars($package['description'], ENT_QUOTES); ?>" data-facilities="<?php echo htmlspecialchars(implode(' · ', $package['facilities']), ENT_QUOTES); ?>">
+                                        <?php echo htmlspecialchars($package['name']); ?> — <?php echo htmlspecialchars($cg['nomor_kandang']); ?> (<?php echo htmlspecialchars($cg['ukuran']); ?> · <?php echo formatCurrency($cg['tarif_per_malam']); ?>/malam)
                                     </option>
                                 <?php endforeach; ?>
                             </select>
+                            <div id="customerPackageDetails" style="margin-top: 8px; padding: 10px 12px; background: #f8fafc; border-radius: 8px; color: #475569; font-size: .88rem;">
+                                Pilih kamar untuk melihat deskripsi dan fasilitas paket.
+                            </div>
                         </div>
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
@@ -193,5 +198,18 @@ $my_bookings = $inapModel->getCustomerBookings($customer_id);
             </div>
         <?php endif; ?>
     </div>
+    <script>
+        const customerRoomSelect = document.querySelector('select[name="id_kandang"]');
+        const customerPackageDetails = document.getElementById('customerPackageDetails');
+        customerRoomSelect.addEventListener('change', function () {
+            const option = this.options[this.selectedIndex];
+            if (!this.value) {
+                customerPackageDetails.textContent = 'Pilih kamar untuk melihat deskripsi dan fasilitas paket.';
+                return;
+            }
+            customerPackageDetails.innerHTML = '<strong>' + option.dataset.description + '</strong><br>Fasilitas: ' + option.dataset.facilities;
+        });
+        customerRoomSelect.dispatchEvent(new Event('change'));
+    </script>
 </body>
 </html>

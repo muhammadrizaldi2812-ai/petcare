@@ -49,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $user = $customerModel->loginPortal($telepon, $password);
         if ($user) {
+            session_regenerate_id(true);
             $_SESSION['customer_id'] = $user['id_customer'];
             $_SESSION['customer_nama'] = $user['nama_customer'];
             $_SESSION['customer_telepon'] = $user['telepon'];
@@ -76,6 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
 
         if ($newId) {
+            session_regenerate_id(true);
             $_SESSION['customer_id'] = $newId;
             $_SESSION['customer_nama'] = $nama;
             $_SESSION['customer_telepon'] = $telepon;
