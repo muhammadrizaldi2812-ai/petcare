@@ -1,7 +1,25 @@
 <?php
-// Konfigurasi umum aplikasi PetCare
+// Konfigurasi umum aplikasi PetCare (mendukung lokal Laragon & deploy cloud/Docker/Railway)
+$isHttpsRequest = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+    || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https')
+    || ((int)($_SERVER['SERVER_PORT'] ?? 80) === 443);
+
 if (!defined('BASE_URL')) {
-    define('BASE_URL', 'http://localhost/petcare/');
+    $envBaseUrl = trim((string)(getenv('APP_URL') ?: ''));
+    if ($envBaseUrl !== '') {
+        define('BASE_URL', rtrim($envBaseUrl, '/') . '/');
+    } else {
+        $scheme = $isHttpsRequest ? 'https' : 'http';
+        $host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        $docRoot = rtrim(str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: ''), '/');
+        $appRoot = rtrim(str_replace('\\', '/', realpath(dirname(__DIR__)) ?: ''), '/');
+        $basePath = '/';
+        if ($docRoot !== '' && $appRoot !== '' && stripos($appRoot, $docRoot) === 0) {
+            $rel = trim(substr($appRoot, strlen($docRoot)), '/');
+            $basePath = $rel === '' ? '/' : '/' . $rel . '/';
+        }
+        define('BASE_URL', $scheme . '://' . $host . $basePath);
+    }
 }
 if (!defined('APP_NAME')) {
     define('APP_NAME', 'PetCare POS & Hotel Management');
@@ -14,11 +32,10 @@ if (session_status() === PHP_SESSION_NONE) {
     if (substr($sessionCookiePath, -1) !== '/') {
         $sessionCookiePath .= '/';
     }
-    $sessionIsHttps = !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => $sessionCookiePath,
-        'secure' => $sessionIsHttps,
+        'secure' => $isHttpsRequest,
         'httponly' => true,
         'samesite' => 'Lax'
     ]);

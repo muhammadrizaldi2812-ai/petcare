@@ -30,7 +30,9 @@ class Database {
                 )
             );
         } catch(PDOException $exception) {
-            echo "Connection error: " . $exception->getMessage();
+            error_log("PetCare DB Connection Error: " . $exception->getMessage());
+            http_response_code(503);
+            die("Layanan sedang mengalami gangguan koneksi database. Silakan coba beberapa saat lagi.");
         }
         
         return $this->conn;

@@ -73,13 +73,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <form method="POST" class="login-form">
                 <div class="form-group">
                     <label for="username">Username Staf</label>
-                    <input type="text" id="username" name="username" required 
-                           value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : 'admin'; ?>">
+                    <input type="text" id="username" name="username" required autocomplete="username" placeholder="Masukkan username staf"
+                           value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>">
                 </div>
 
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required value="password">
+                    <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Masukkan password">
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-full">
@@ -88,11 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </form>
 
             <div class="login-footer">
-                <p><strong>Akun Demo Staf Internal (Password: <code>password</code>):</strong></p>
-                <p>• Admin: <code>admin</code></p>
-                <p>• Kasir: <code>kasir1</code></p>
-
-                <div style="margin-top: 15px; padding-top: 12px; border-top: 1px dashed #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                     <a href="index.php" style="color: #64748b; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
                         &larr; Beranda
                     </a>

@@ -318,20 +318,17 @@ if ($is_logged_in) {
                     <input type="hidden" name="auth_action" value="login">
                     <div class="portal-form-group">
                         <label class="portal-label">Nomor Telepon / WhatsApp</label>
-                        <input type="text" name="telepon" required placeholder="Contoh: 081234567890" value="081234567890">
+                        <input type="text" name="telepon" required autocomplete="tel" placeholder="Contoh: 0812xxxxxxxx">
                     </div>
                     <div class="portal-form-group" style="margin-bottom: 20px;">
                         <label class="portal-label">Password</label>
-                        <input type="password" name="password" required placeholder="Password Anda" value="password">
+                        <input type="password" name="password" required autocomplete="current-password" placeholder="Masukkan password Anda">
                     </div>
                     <button type="submit" class="portal-btn" style="width: 100%; padding: 12px; font-size: 0.96rem;">
                         Masuk ke Akun Saya
                     </button>
 
-                    <div style="margin-top: 16px; font-size: 0.84rem; color: var(--portal-muted); text-align: center;">
-                        Demo: Telp <code>081234567890</code> / Password: <code>password</code>
-                    </div>
-                    <button type="button" onclick="document.getElementById('forgotForm').style.display='block'" style="display:block;margin:12px auto 0;background:none;border:0;color:var(--portal-primary);font-weight:600;cursor:pointer;font-family:inherit;">Lupa password?</button>
+                    <button type="button" onclick="document.getElementById('forgotForm').style.display='block'" style="display:block;margin:14px auto 0;background:none;border:0;color:var(--portal-primary);font-weight:600;cursor:pointer;font-family:inherit;">Lupa password?</button>
                 </form>
                 <form method="POST" id="forgotForm" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--portal-border);">
                     <input type="hidden" name="auth_action" value="forgot_password">

@@ -1,7 +1,16 @@
 <?php
 // Script instalasi database untuk PetCare POS & Hotel Management System
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+$remoteAddr = $_SERVER['REMOTE_ADDR'] ?? '';
+$isLocalhost = in_array($remoteAddr, ['127.0.0.1', '::1', 'localhost'], true);
+$allowInstall = strtolower((string)(getenv('ALLOW_INSTALL') ?: '')) === 'true';
+
+if (!$isLocalhost && !$allowInstall) {
+    http_response_code(403);
+    exit('Akses instalasi dinonaktifkan di mode produksi. Set environment ALLOW_INSTALL=true sementara jika ingin menjalankan setup awal.');
+}
+
+error_reporting($isLocalhost ? E_ALL : 0);
+ini_set('display_errors', $isLocalhost ? '1' : '0');
 
 echo "<!DOCTYPE html>
 <html lang='id'>
