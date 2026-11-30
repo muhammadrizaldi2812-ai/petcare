@@ -200,8 +200,8 @@ a:hover {
 .sidebar-brand .brand-tag {
     font-size: 9.5px;
     font-weight: 800;
-    background: #e0f2fe;
-    color: #0284c7;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
     padding: 1px 5px;
     border-radius: 4px;
     letter-spacing: 0.04em;
@@ -472,14 +472,14 @@ body.sidebar-collapsed .main-content {
     width: 38px;
     height: 38px;
     border-radius: var(--radius-pill);
-    background: linear-gradient(135deg, var(--color-primary) 0%, #0369a1 100%);
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
     color: white;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
     font-size: 14px;
-    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
 }
 
 .status-indicator-dot {
@@ -646,8 +646,8 @@ body.sidebar-collapsed .main-content {
 }
 
 .stat-icon.bg-primary-soft, .stat-icon.primary {
-    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
 }
 
 .stat-icon.bg-success-soft, .stat-icon.success {
@@ -1013,7 +1013,7 @@ body.sidebar-collapsed .main-content {
 }
 
 .btn-info {
-    background: #0284c7;
+    background: var(--color-primary);
     color: #ffffff !important;
     border: none;
 }
@@ -1065,10 +1065,10 @@ body.sidebar-collapsed .main-content {
     border: 1px solid #fecdd3;
 }
 
-.badge-info, .bg-info-subtle {
-    background: #f0f9ff;
-    color: #0369a1;
-    border: 1px solid #bae6fd;
+.badge-info, .bg-info-subtle, .badge-primary, .bg-primary-subtle {
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    border: 1px solid var(--color-primary-border, rgba(2, 132, 199, 0.25));
 }
 
 .badge-secondary, .bg-secondary-subtle {

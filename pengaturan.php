@@ -78,7 +78,7 @@ $settings = $pengaturan->getAll();
                         <form method="POST">
                             <input type="hidden" name="action" value="update">
                             
-                            <h3 style="margin-top: 0; color: #0284c7; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px;">
+                            <h3 style="margin-top: 0; color: var(--color-primary); border-bottom: 2px solid #f1f5f9; padding-bottom: 8px;">
                                 <i class="bi bi-shop"></i> Informasi PetCare & Toko
                             </h3>
                         <div class="form-group" style="margin-bottom: 15px;">
@@ -105,7 +105,7 @@ $settings = $pengaturan->getAll();
                             </div>
                         </div>
 
-                        <h3 style="color: #0284c7; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px;">
+                        <h3 style="color: var(--color-primary); border-bottom: 2px solid #f1f5f9; padding-bottom: 8px;">
                             <i class="bi bi-building"></i> Pengaturan Denda Pet Hotel
                         </h3>
                         <div style="margin-bottom: 25px;">
@@ -117,7 +117,7 @@ $settings = $pengaturan->getAll();
                             </div>
                         </div>
 
-                        <h3 style="color: #0284c7; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px;">
+                        <h3 style="color: var(--color-primary); border-bottom: 2px solid #f1f5f9; padding-bottom: 8px;">
                             <i class="bi bi-receipt"></i> Footer Struk Kasir
                         </h3>
                         <div class="form-group" style="margin-bottom: 25px;">
@@ -125,7 +125,7 @@ $settings = $pengaturan->getAll();
                             <textarea id="footer_struk" name="footer_struk" rows="2" class="form-control"><?php echo htmlspecialchars($settings['footer_struk'] ?? 'Terima kasih telah mempercayakan anabul kepada kami!'); ?></textarea>
                         </div>
 
-                        <h3 style="color: #0284c7; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px;">
+                        <h3 style="color: var(--color-primary); border-bottom: 2px solid #f1f5f9; padding-bottom: 8px;">
                             <i class="bi bi-palette"></i> Palet Warna Tema (Dynamic CSS)
                         </h3>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;">

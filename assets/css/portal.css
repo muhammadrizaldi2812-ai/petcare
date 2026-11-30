@@ -130,12 +130,12 @@ body.portal-body {
 }
 
 .portal-hero-banner {
-    background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%) !important;
-    border-color: rgba(56, 189, 248, 0.35) !important;
+    background: linear-gradient(135deg, #0f172a 0%, var(--portal-primary-dark) 100%) !important;
+    border-color: var(--color-primary-border, rgba(56, 189, 248, 0.35)) !important;
     color: #ffffff;
     border-radius: 24px;
     padding: 34px 30px;
-    box-shadow: 0 24px 48px -18px rgba(3, 105, 161, 0.42);
+    box-shadow: 0 24px 48px -18px rgba(15, 23, 42, 0.35);
 }
 
 /* Buttons (Matches index.php .lp-btn) */
@@ -318,7 +318,7 @@ body.portal-body {
 
 .portal-tab.active-success {
     background: #ffffff;
-    color: #059669;
+    color: var(--portal-primary);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
 }
 
@@ -388,7 +388,7 @@ body.portal-body {
 
 .portal-badge-info {
     background: #f0f9ff;
-    color: #0369a1;
+    color: var(--portal-primary-dark);
     border: 1px solid #bae6fd;
 }
 
@@ -441,7 +441,7 @@ body.portal-body {
 
 .portal-table code {
     background: #f1f5f9;
-    color: #0369a1;
+    color: var(--portal-primary-dark);
     padding: 3px 8px;
     border-radius: 6px;
     font-size: 0.84rem;

@@ -200,7 +200,7 @@ $recentSales = $penjualanModel->readRecent(5);
                 <!-- Quick Action Launcher Tiles (Modern SaaS Feature) -->
                 <div class="quick-launcher-grid">
                     <a href="penjualan.php" class="quick-tile">
-                        <div class="tile-icon" style="background: #e0f2fe; color: #0284c7;">
+                        <div class="tile-icon" style="background: var(--color-primary-soft); color: var(--color-primary);">
                             <i class="bi bi-cart3"></i>
                         </div>
                         <div class="tile-info">

@@ -13,6 +13,8 @@ $hewanModel = new Hewan($db);
 $message = '';
 $message_type = '';
 
+Hewan::ensureSchema($db);
+
 // Handle Actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -22,14 +24,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($id) {
             // Jika ada hewan pertama yang didaftarkan sekaligus
             if (!empty($_POST['nama_hewan'])) {
+                $upload = Hewan::handlePhotoUpload($_FILES['foto_hewan'] ?? null);
                 $hewanModel->create([
                     'id_customer' => $id,
                     'nama_hewan' => $_POST['nama_hewan'],
                     'spesies' => $_POST['spesies'] ?? 'Kucing',
+                    'spesies_lainnya' => sanitizeInput($_POST['spesies_lainnya'] ?? ''),
                     'ras' => $_POST['ras'] ?? '',
                     'berat_badan' => $_POST['berat_badan'] ?? null,
                     'catatan_alergi' => $_POST['catatan_alergi'] ?? '',
-                    'catatan_kebiasaan' => $_POST['catatan_kebiasaan'] ?? ''
+                    'catatan_kebiasaan' => $_POST['catatan_kebiasaan'] ?? '',
+                    'foto_hewan' => $upload['ok'] ? $upload['path'] : null
                 ]);
             }
             $message = 'Data pelanggan berhasil didaftarkan!';
@@ -39,13 +44,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $message_type = 'error';
         }
     } elseif ($action === 'add_pet') {
-        $id_hewan = $hewanModel->create($_POST);
-        if ($id_hewan) {
-            $message = 'Anabul hewan peliharaan berhasil ditambahkan!';
-            $message_type = 'success';
-        } else {
-            $message = 'Gagal menambahkan profil hewan.';
+        $upload = Hewan::handlePhotoUpload($_FILES['foto_hewan'] ?? null);
+        if (!$upload['ok']) {
+            $message = $upload['error'];
             $message_type = 'error';
+        } else {
+            $petPayload = $_POST;
+            $petPayload['foto_hewan'] = $upload['path'];
+            $id_hewan = $hewanModel->create($petPayload);
+            if ($id_hewan) {
+                $message = 'Anabul hewan peliharaan berhasil ditambahkan!';
+                $message_type = 'success';
+            } else {
+                $message = 'Gagal menambahkan profil hewan.';
+                $message_type = 'error';
+            }
         }
     } elseif ($action === 'delete_customer') {
         $id = (int)$_POST['id_customer'];
@@ -194,7 +207,7 @@ $customersList = $customerModel->readAll();
                                     <div class="pet-chip">
                                         <div style="display: flex; justify-content: space-between; align-items: center;">
                                             <strong style="font-size: 1rem; color: #0f172a;">
-                                                <img src="<?php echo ($p['spesies'] === 'Kucing') ? 'assets/img/pet-cat-cozy.jpg' : (($p['spesies'] === 'Anjing') ? 'assets/img/pet-dog-comfort.jpg' : 'assets/img/pet-vip-suite.jpg'); ?>" alt="<?php echo htmlspecialchars($p['spesies']); ?>" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 4px;">
+                                                <img src="<?php echo htmlspecialchars(Hewan::getPhotoUrl($p)); ?>" alt="<?php echo htmlspecialchars($p['nama_hewan']); ?>" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; border: 1px solid #cbd5e1;">
                                                 <?php echo htmlspecialchars($p['nama_hewan']); ?>
                                             </strong>
                                             <span class="badge badge-info" style="font-size: 0.75rem;">
@@ -237,10 +250,10 @@ $customersList = $customerModel->readAll();
                 <h3 style="margin: 0;">Registrasi Pelanggan Baru</h3>
                 <button type="button" onclick="closeCustomerModal()" style="background: none; border: none; font-size: 20px; cursor: pointer;">&times;</button>
             </div>
-            <form method="POST">
+            <form method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="action" value="create_customer">
 
-                <h4 style="margin: 0 0 10px 0; color: #0284c7; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">Data Pemilik</h4>
+                <h4 style="margin: 0 0 10px 0; color: var(--color-primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">Data Pemilik</h4>
                 <div class="form-group" style="margin-bottom: 10px;">
                     <label>Nama Lengkap Pelanggan</label>
                     <input type="text" name="nama_customer" required class="form-control" placeholder="Nama pemilik">
@@ -254,7 +267,7 @@ $customersList = $customerModel->readAll();
                     <textarea name="alamat" rows="2" class="form-control" placeholder="Alamat pelanggan..."></textarea>
                 </div>
 
-                <h4 style="margin: 15px 0 10px 0; color: #0284c7; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">Data Anabul Pertama (Opsional)</h4>
+                <h4 style="margin: 15px 0 10px 0; color: var(--color-primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">Data Anabul Pertama (Opsional)</h4>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
                     <div class="form-group">
                         <label>Nama Hewan</label>
@@ -262,13 +275,17 @@ $customersList = $customerModel->readAll();
                     </div>
                     <div class="form-group">
                         <label>Spesies</label>
-                        <select name="spesies" class="form-control">
+                        <select name="spesies" class="form-control" onchange="toggleStaffSpecies(this, 'custSpeciesOtherWrap', 'custSpeciesOther')">
                             <option value="Kucing">Kucing</option>
                             <option value="Anjing">Anjing</option>
                             <option value="Kelinci">Kelinci</option>
                             <option value="Lainnya">Lainnya</option>
                         </select>
                     </div>
+                </div>
+                <div class="form-group" id="custSpeciesOtherWrap" style="display: none; margin-bottom: 10px;">
+                    <label>Sebutkan Spesies Hewan</label>
+                    <input type="text" id="custSpeciesOther" name="spesies_lainnya" class="form-control" placeholder="Contoh: Hamster, Sugar Glider, Burung...">
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
                     <div class="form-group">
@@ -283,6 +300,10 @@ $customersList = $customerModel->readAll();
                 <div class="form-group" style="margin-bottom: 10px;">
                     <label style="color: #b91c1c;">Catatan Alergi / Sensitivitas</label>
                     <input type="text" name="catatan_alergi" class="form-control" placeholder="Alergi ayam, seafood, shampo tertentu...">
+                </div>
+                <div class="form-group" style="margin-bottom: 10px;">
+                    <label>Foto Anabul (Opsional, JPG/PNG/WEBP maks. 3 MB)</label>
+                    <input type="file" name="foto_hewan" accept="image/jpeg,image/png,image/webp" class="form-control">
                 </div>
                 <div class="form-group" style="margin-bottom: 20px;">
                     <label>Catatan Kebiasaan / Karakter</label>
@@ -304,9 +325,14 @@ $customersList = $customerModel->readAll();
                 <h3 style="margin: 0;">Tambah Anabul untuk: <span id="petOwnerName"></span></h3>
                 <button type="button" onclick="closePetModal()" style="background: none; border: none; font-size: 20px; cursor: pointer;">&times;</button>
             </div>
-            <form method="POST">
+            <form method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="action" value="add_pet">
                 <input type="hidden" name="id_customer" id="pet_id_customer">
+
+                <div class="form-group" style="margin-bottom: 10px;">
+                    <label>Foto Anabul (Opsional, JPG/PNG/WEBP maks. 3 MB)</label>
+                    <input type="file" name="foto_hewan" accept="image/jpeg,image/png,image/webp" class="form-control">
+                </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
                     <div class="form-group">
@@ -315,13 +341,17 @@ $customersList = $customerModel->readAll();
                     </div>
                     <div class="form-group">
                         <label>Spesies</label>
-                        <select name="spesies" class="form-control">
+                        <select name="spesies" id="petSpeciesSelect" class="form-control" onchange="toggleStaffSpecies(this, 'petSpeciesOtherWrap', 'petSpeciesOther')">
                             <option value="Kucing">Kucing</option>
                             <option value="Anjing">Anjing</option>
                             <option value="Kelinci">Kelinci</option>
                             <option value="Lainnya">Lainnya</option>
                         </select>
                     </div>
+                </div>
+                <div class="form-group" id="petSpeciesOtherWrap" style="display: none; margin-bottom: 10px;">
+                    <label>Sebutkan Spesies Hewan</label>
+                    <input type="text" id="petSpeciesOther" name="spesies_lainnya" class="form-control" placeholder="Contoh: Hamster, Sugar Glider, Burung...">
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
                     <div class="form-group">
@@ -360,10 +390,29 @@ $customersList = $customerModel->readAll();
         function openAddPetModal(custId, ownerName) {
             document.getElementById('pet_id_customer').value = custId;
             document.getElementById('petOwnerName').innerText = ownerName;
+            const sel = document.getElementById('petSpeciesSelect');
+            if (sel) {
+                sel.value = 'Kucing';
+                toggleStaffSpecies(sel, 'petSpeciesOtherWrap', 'petSpeciesOther');
+            }
             document.getElementById('addPetModal').style.display = 'flex';
         }
         function closePetModal() {
             document.getElementById('addPetModal').style.display = 'none';
+        }
+        function toggleStaffSpecies(selectEl, wrapId, inputId) {
+            const wrap = document.getElementById(wrapId);
+            const input = document.getElementById(inputId);
+            if (!wrap || !input) return;
+            if (selectEl.value === 'Lainnya') {
+                wrap.style.display = 'block';
+                input.required = true;
+                input.focus();
+            } else {
+                wrap.style.display = 'none';
+                input.required = false;
+                input.value = '';
+            }
         }
     </script>
     <script src="assets/js/adminator.js"></script>

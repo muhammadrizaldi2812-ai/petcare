@@ -74,7 +74,9 @@ $my_bookings = $inapModel->getCustomerBookings($customer_id);
             <a href="my_pets.php" class="portal-link">Anabul Saya</a>
             <a href="track.php" class="portal-link">Live Tracking</a>
             <a href="booking.php" class="portal-link active">Booking Online</a>
+            <a href="pembayaran.php" class="portal-link">Pembayaran</a>
             <a href="riwayat.php" class="portal-link">Riwayat Struk</a>
+            <a href="profil.php" class="portal-link">Profil</a>
             <a href="index.php?action=logout" class="portal-link" style="color: #ef4444;">Keluar</a>
         </div>
     </nav>

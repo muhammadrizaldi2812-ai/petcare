@@ -2,6 +2,7 @@
 require_once dirname(__DIR__) . '/config/config.php';
 requireCustomerLogin();
 
+require_once dirname(__DIR__) . '/models/Hewan.php';
 require_once dirname(__DIR__) . '/models/Inap.php';
 require_once dirname(__DIR__) . '/models/Pengaturan.php';
 
@@ -46,14 +47,14 @@ $stepOrder = [
 ];
 
 $statusBadgeMap = [
-    'Booking' => ['label' => 'Menunggu Check-In', 'bg' => '#eff6ff', 'color' => '#1d4ed8'],
+    'Booking' => ['label' => 'Menunggu Check-In', 'bg' => 'var(--portal-primary-soft)', 'color' => 'var(--portal-primary-dark)'],
     'Check-In' => ['label' => 'Sedang Menginap (Live)', 'bg' => '#ecfdf5', 'color' => '#047857'],
     'Menunggu_Pembayaran' => ['label' => 'Menunggu Pelunasan', 'bg' => '#fffbeb', 'color' => '#b45309'],
 ];
 
 $kategoriBadgeMap = [
     'Makan' => ['bg' => '#fef3c7', 'color' => '#b45309'],
-    'Aktivitas' => ['bg' => '#e0f2fe', 'color' => '#0369a1'],
+    'Aktivitas' => ['bg' => 'var(--portal-primary-soft)', 'color' => 'var(--portal-primary-dark)'],
     'Kesehatan' => ['bg' => '#ecfdf5', 'color' => '#047857'],
     'Kebersihan' => ['bg' => '#ede9fe', 'color' => '#6d28d9'],
     'Catatan' => ['bg' => '#f1f5f9', 'color' => '#334155'],
@@ -149,14 +150,14 @@ $kategoriBadgeMap = [
             border-radius: 999px;
             background: #e2e8f0;
         }
-        .trk-step.done .trk-step-bar { background: #0284c7; }
+        .trk-step.done .trk-step-bar { background: var(--portal-primary); }
         .trk-step.current .trk-step-bar { background: #10b981; }
         .trk-step-name {
             font-size: 0.76rem;
             font-weight: 600;
             color: #94a3b8;
         }
-        .trk-step.done .trk-step-name { color: #0369a1; }
+        .trk-step.done .trk-step-name { color: var(--portal-primary-dark); }
         .trk-step.current .trk-step-name { color: #059669; font-weight: 700; }
 
         .trk-body-grid {
@@ -197,9 +198,9 @@ $kategoriBadgeMap = [
             margin-top: 12px;
             padding: 10px 14px;
             border-radius: 12px;
-            background: #f0f9ff;
-            border: 1px solid #bae6fd;
-            color: #0369a1;
+            background: var(--portal-primary-soft);
+            border: 1px solid var(--color-primary-border, rgba(2, 132, 199, 0.25));
+            color: var(--portal-primary-dark);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -285,7 +286,9 @@ $kategoriBadgeMap = [
             <a href="my_pets.php" class="portal-link">Anabul Saya</a>
             <a href="track.php" class="portal-link active">Live Tracking</a>
             <a href="booking.php" class="portal-link">Booking Online</a>
+            <a href="pembayaran.php" class="portal-link">Pembayaran</a>
             <a href="riwayat.php" class="portal-link">Riwayat Struk</a>
+            <a href="profil.php" class="portal-link">Profil</a>
             <a href="index.php?action=logout" class="portal-link" style="color: #ef4444;">Keluar</a>
         </div>
     </nav>
@@ -327,7 +330,7 @@ $kategoriBadgeMap = [
         <!-- Daftar Penitipan Aktif -->
         <?php if (empty($active_stays)): ?>
         <div class="portal-card" style="text-align: center; padding: 40px 24px;">
-            <div style="width: 52px; height: 52px; border-radius: 16px; background: #f0f9ff; color: #0284c7; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px;">
+            <div style="width: 52px; height: 52px; border-radius: 16px; background: var(--portal-primary-soft); color: var(--portal-primary); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px;">
                 <svg style="width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.9; fill: none;" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"></path><path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"></path></svg>
             </div>
             <h3 style="margin: 0 0 8px; font-weight: 800; color: var(--portal-ink);">Belum Ada Penitipan Aktif</h3>
@@ -357,7 +360,7 @@ $kategoriBadgeMap = [
             <div class="portal-card trk-card">
                 <div class="trk-card-head">
                     <div class="trk-pet-info">
-                        <img src="<?php echo ($spesies === 'Kucing') ? '../assets/img/pet-cat-cozy.jpg' : '../assets/img/pet-dog-comfort.jpg'; ?>" alt="<?php echo htmlspecialchars($spesies); ?>" class="trk-avatar">
+                        <img src="<?php echo htmlspecialchars(Hewan::getPhotoUrl($stay, '../')); ?>" alt="<?php echo htmlspecialchars($stay['nama_hewan']); ?>" class="trk-avatar">
                         <div style="min-width: 0;">
                             <h3 style="margin: 0 0 3px; font-size: 1.2rem; font-weight: 800; color: var(--portal-ink);">
                                 <?php echo htmlspecialchars($stay['nama_hewan']); ?>
@@ -436,6 +439,13 @@ $kategoriBadgeMap = [
                             <strong>Kamar telah disiapkan sesuai jadwal</strong>
                         </div>
                         <?php endif; ?>
+                        <?php if ($estSisa > 0): ?>
+                        <div style="margin-top: 12px;">
+                            <a href="pembayaran.php?id_inap=<?php echo $idInap; ?>" class="portal-btn" style="width: 100%; padding: 9px 14px; font-size: 0.84rem;">
+                                Bayar Online (Sisa <?php echo formatCurrency($estSisa); ?>)
+                            </a>
+                        </div>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Kanan: Timeline Log Perawatan Harian -->
@@ -466,7 +476,7 @@ $kategoriBadgeMap = [
                             <!-- Milestone otomatis dari sistem -->
                             <li class="trk-log-item" style="background: #f8fafc; border-style: dashed;">
                                 <div class="trk-log-top">
-                                    <span class="trk-log-cat" style="background: #e0f2fe; color: #0369a1;">Sistem</span>
+                                    <span class="trk-log-cat" style="background: var(--portal-primary-soft); color: var(--portal-primary-dark);">Sistem</span>
                                     <span class="trk-log-time"><?php echo formatTanggalWaktu($stay['tgl_masuk']); ?></span>
                                 </div>
                                 <div class="trk-log-cond">

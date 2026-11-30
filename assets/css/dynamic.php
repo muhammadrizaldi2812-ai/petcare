@@ -39,7 +39,9 @@ header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');
 :root {
     --color-primary: <?php echo $warna_primary; ?>;
     --color-primary-dark: <?php echo $warna_secondary; ?>;
+    --color-primary-light: <?php echo $warna_primary; ?>;
     --color-primary-soft: <?php echo hexToRgba($warna_primary, 0.12); ?>;
+    --color-primary-border: <?php echo hexToRgba($warna_primary, 0.28); ?>;
     --color-success: <?php echo $warna_success; ?>;
     --color-success-soft: <?php echo hexToRgba($warna_success, 0.12); ?>;
     --color-warning: <?php echo $warna_warning; ?>;
@@ -48,6 +50,14 @@ header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');
     --color-danger-soft: <?php echo hexToRgba($warna_danger, 0.12); ?>;
     --color-info: <?php echo $warna_info; ?>;
     --color-info-soft: <?php echo hexToRgba($warna_info, 0.12); ?>;
+
+    /* Unified aliases for Landing & Portal */
+    --lp-primary: <?php echo $warna_primary; ?>;
+    --lp-primary-dark: <?php echo $warna_secondary; ?>;
+    --lp-primary-soft: <?php echo hexToRgba($warna_primary, 0.12); ?>;
+    --portal-primary: <?php echo $warna_primary; ?>;
+    --portal-primary-dark: <?php echo $warna_secondary; ?>;
+    --portal-primary-soft: <?php echo hexToRgba($warna_primary, 0.12); ?>;
 }
 
 .btn-primary {

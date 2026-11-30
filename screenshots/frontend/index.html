@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeri Screenshot UI — PetCare POS &amp; Hotel Management</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            padding: 32px 24px 64px;
+        }
+        .wrap { max-width: 1280px; margin: 0 auto; }
+        header { margin-bottom: 28px; }
+        h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 6px; }
+        header p { color: #64748b; font-size: 0.95rem; }
+        h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin: 30px 0 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #0369a1;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.14);
+        }
+        .thumb {
+            height: 200px;
+            overflow: hidden;
+            background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top;
+            display: block;
+        }
+        .meta { padding: 12px 14px; }
+        .meta strong { display: block; font-size: 0.92rem; margin-bottom: 2px; }
+        .meta small { color: #64748b; font-size: 0.78rem; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
+            <div>
+                <h1>Galeri Screenshot Website (Desktop) — PetCare POS &amp; Hotel Management</h1>
+                <p>Khusus tampilan Website Desktop (`1440px`) mencakup Landing Page, Portal Pelanggan, Admin &amp; Kasir POS, dan Laporan PDF.</p>
+            </div>
+            <a href="../mobile/index.html" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; background: #0284c7; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 0.88rem; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);">Lihat Galeri Mobile User &rarr;</a>
+        </header>
+
+        <h2>Public &amp; Autentikasi (Desktop)</h2>
+        <div class="grid">
+            <a class="card" href="landing.png" target="_blank"><div class="thumb"><img src="landing.png" alt="Landing Page Desktop"></div><div class="meta"><strong>Landing Page (Desktop)</strong><small>index.php — 1440px</small></div></a>
+            <a class="card" href="staff-login.png" target="_blank"><div class="thumb"><img src="staff-login.png" alt="Login Staf"></div><div class="meta"><strong>Login Staf / POS</strong><small>login.php</small></div></a>
+            <a class="card" href="customer-portal-login.png" target="_blank"><div class="thumb"><img src="customer-portal-login.png" alt="Login Portal Pelanggan"></div><div class="meta"><strong>Login Portal Pelanggan</strong><small>portal/index.php</small></div></a>
+            <a class="card" href="portal-register.png" target="_blank"><div class="thumb"><img src="portal-register.png" alt="Registrasi Portal"></div><div class="meta"><strong>Registrasi Pelanggan</strong><small>portal/index.php (Register)</small></div></a>
+            <a class="card" href="portal-forgot-password.png" target="_blank"><div class="thumb"><img src="portal-forgot-password.png" alt="Lupa Password"></div><div class="meta"><strong>Lupa Password Portal</strong><small>portal/index.php (Forgot)</small></div></a>
+            <a class="card" href="unauthorized.png" target="_blank"><div class="thumb"><img src="unauthorized.png" alt="Unauthorized"></div><div class="meta"><strong>Akses Ditolak (RBAC)</strong><small>unauthorized.php</small></div></a>
+        </div>
+
+        <h2>Portal Mandiri Pelanggan (Desktop)</h2>
+        <div class="grid">
+            <a class="card" href="pelanggan-index.png" target="_blank"><div class="thumb"><img src="pelanggan-index.png" alt="Beranda Portal"></div><div class="meta"><strong>Beranda Portal</strong><small>portal/index.php</small></div></a>
+            <a class="card" href="pelanggan-my_pets.png" target="_blank"><div class="thumb"><img src="pelanggan-my_pets.png" alt="Anabul Saya"></div><div class="meta"><strong>Profil Anabul Saya</strong><small>portal/my_pets.php</small></div></a>
+            <a class="card" href="pelanggan-track.png" target="_blank"><div class="thumb"><img src="pelanggan-track.png" alt="Live Tracking"></div><div class="meta"><strong>Live Tracking Penitipan</strong><small>portal/track.php</small></div></a>
+            <a class="card" href="pelanggan-pembayaran.png" target="_blank"><div class="thumb"><img src="pelanggan-pembayaran.png" alt="Pembayaran Online"></div><div class="meta"><strong>Pembayaran Online</strong><small>portal/pembayaran.php</small></div></a>
+            <a class="card" href="pelanggan-booking.png" target="_blank"><div class="thumb"><img src="pelanggan-booking.png" alt="Booking Online"></div><div class="meta"><strong>Booking Pet Hotel</strong><small>portal/booking.php</small></div></a>
+            <a class="card" href="pelanggan-riwayat.png" target="_blank"><div class="thumb"><img src="pelanggan-riwayat.png" alt="Riwayat Struk"></div><div class="meta"><strong>Riwayat Struk</strong><small>portal/riwayat.php</small></div></a>
+            <a class="card" href="pelanggan-profil.png" target="_blank"><div class="thumb"><img src="pelanggan-profil.png" alt="Profil Pemilik Akun"></div><div class="meta"><strong>Profil Pemilik Akun</strong><small>portal/profil.php</small></div></a>
+            <a class="card" href="pelanggan-struk.png" target="_blank"><div class="thumb"><img src="pelanggan-struk.png" alt="Struk Pelanggan"></div><div class="meta"><strong>Detail Struk Pelanggan</strong><small>struk.php (Pelanggan)</small></div></a>
+        </div>
+
+        <h2>Admin &amp; Kasir POS Suite</h2>
+        <div class="grid">
+            <a class="card" href="dashboard.png" target="_blank"><div class="thumb"><img src="dashboard.png" alt="Dashboard Admin"></div><div class="meta"><strong>Dashboard Admin</strong><small>dashboard.php</small></div></a>
+            <a class="card" href="penjualan.png" target="_blank"><div class="thumb"><img src="penjualan.png" alt="Kasir POS Hibrida"></div><div class="meta"><strong>Kasir POS Hibrida</strong><small>penjualan.php</small></div></a>
+            <a class="card" href="booking_inap.png" target="_blank"><div class="thumb"><img src="booking_inap.png" alt="Pet Hotel Front-Desk"></div><div class="meta"><strong>Pet Hotel &amp; Verifikasi Bayar</strong><small>booking_inap.php</small></div></a>
+            <a class="card" href="barang.png" target="_blank"><div class="thumb"><img src="barang.png" alt="Master Produk"></div><div class="meta"><strong>Master Produk</strong><small>barang.php</small></div></a>
+            <a class="card" href="customer.png" target="_blank"><div class="thumb"><img src="customer.png" alt="Pelanggan &amp; Anabul"></div><div class="meta"><strong>Pelanggan &amp; Anabul</strong><small>customer.php</small></div></a>
+            <a class="card" href="kandang.png" target="_blank"><div class="thumb"><img src="kandang.png" alt="Kamar Pet Hotel"></div><div class="meta"><strong>Kamar Pet Hotel</strong><small>kandang.php</small></div></a>
+            <a class="card" href="kategori.png" target="_blank"><div class="thumb"><img src="kategori.png" alt="Kategori Produk"></div><div class="meta"><strong>Kategori Produk</strong><small>kategori.php</small></div></a>
+            <a class="card" href="pembelian.png" target="_blank"><div class="thumb"><img src="pembelian.png" alt="Pengadaan Pasokan"></div><div class="meta"><strong>Pengadaan Pasokan</strong><small>pembelian.php</small></div></a>
+            <a class="card" href="vendor.png" target="_blank"><div class="thumb"><img src="vendor.png" alt="Data Vendor"></div><div class="meta"><strong>Data Vendor</strong><small>vendor.php</small></div></a>
+            <a class="card" href="repack.png" target="_blank"><div class="thumb"><img src="repack.png" alt="Konversi Repack"></div><div class="meta"><strong>Konversi Repack</strong><small>repack.php</small></div></a>
+            <a class="card" href="stok.png" target="_blank"><div class="thumb"><img src="stok.png" alt="Monitoring Stok"></div><div class="meta"><strong>Monitoring Stok</strong><small>stok.php</small></div></a>
+            <a class="card" href="pengaturan.png" target="_blank"><div class="thumb"><img src="pengaturan.png" alt="Pengaturan"></div><div class="meta"><strong>Pengaturan Sistem</strong><small>pengaturan.php</small></div></a>
+            <a class="card" href="users.png" target="_blank"><div class="thumb"><img src="users.png" alt="Staf &amp; Pengguna"></div><div class="meta"><strong>Staf &amp; Pengguna</strong><small>users.php</small></div></a>
+            <a class="card" href="struk.png" target="_blank"><div class="thumb"><img src="struk.png" alt="Struk POS"></div><div class="meta"><strong>Struk Kasir POS</strong><small>struk.php</small></div></a>
+            <a class="card" href="kasir-dashboard.png" target="_blank"><div class="thumb"><img src="kasir-dashboard.png" alt="Dashboard Kasir"></div><div class="meta"><strong>Dashboard Kasir</strong><small>dashboard.php (Kasir)</small></div></a>
+            <a class="card" href="kasir-penjualan.png" target="_blank"><div class="thumb"><img src="kasir-penjualan.png" alt="Kasir POS"></div><div class="meta"><strong>POS (Mode Kasir)</strong><small>penjualan.php (Kasir)</small></div></a>
+            <a class="card" href="kasir-booking_inap.png" target="_blank"><div class="thumb"><img src="kasir-booking_inap.png" alt="Pet Hotel Kasir"></div><div class="meta"><strong>Pet Hotel (Mode Kasir)</strong><small>booking_inap.php (Kasir)</small></div></a>
+            <a class="card" href="kasir-barang.png" target="_blank"><div class="thumb"><img src="kasir-barang.png" alt="Produk Kasir"></div><div class="meta"><strong>Produk &amp; Layanan (Kasir)</strong><small>barang.php (Kasir)</small></div></a>
+            <a class="card" href="kasir-customer.png" target="_blank"><div class="thumb"><img src="kasir-customer.png" alt="Pelanggan Kasir"></div><div class="meta"><strong>Pelanggan &amp; Anabul (Kasir)</strong><small>customer.php (Kasir)</small></div></a>
+            <a class="card" href="kasir-laporan_penjualan.png" target="_blank"><div class="thumb"><img src="kasir-laporan_penjualan.png" alt="Laporan Kasir"></div><div class="meta"><strong>Laporan Penjualan (Kasir)</strong><small>laporan_penjualan.php (Kasir)</small></div></a>
+        </div>
+
+        <h2>Laporan &amp; Output Cetak Rekap (PDF/Excel)</h2>
+        <div class="grid">
+            <a class="card" href="laporan_penjualan.png" target="_blank"><div class="thumb"><img src="laporan_penjualan.png" alt="Laporan Penjualan"></div><div class="meta"><strong>Laporan Penjualan</strong><small>laporan_penjualan.php</small></div></a>
+            <a class="card" href="laporan_pembelian.png" target="_blank"><div class="thumb"><img src="laporan_pembelian.png" alt="Laporan Pengadaan"></div><div class="meta"><strong>Laporan Pengadaan</strong><small>laporan_pembelian.php</small></div></a>
+            <a class="card" href="cetak_rekap_penjualan.png" target="_blank"><div class="thumb"><img src="cetak_rekap_penjualan.png" alt="Cetak Rekap Penjualan PDF"></div><div class="meta"><strong>Cetak Rekap Penjualan (PDF)</strong><small>cetak_rekap.php?type=penjualan</small></div></a>
+            <a class="card" href="cetak_rekap_pembelian.png" target="_blank"><div class="thumb"><img src="cetak_rekap_pembelian.png" alt="Cetak Rekap Pengadaan PDF"></div><div class="meta"><strong>Cetak Rekap Pengadaan (PDF)</strong><small>cetak_rekap.php?type=pembelian</small></div></a>
+        </div>
+    </div>
+</body>
+</html>

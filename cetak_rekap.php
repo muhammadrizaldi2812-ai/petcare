@@ -25,11 +25,12 @@ try {
     $stmtSet->execute();
     $setRow = $stmtSet->fetch(PDO::FETCH_ASSOC);
     if (!empty($setRow['nilai'])) {
-        $namaToko = $setRow['nilai'];
+        $namaToko = html_entity_decode($setRow['nilai'], ENT_QUOTES, 'UTF-8');
     }
 } catch (Exception $e) {
     // fallback ke APP_NAME
 }
+$namaToko = html_entity_decode(html_entity_decode($namaToko, ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8');
 
 $rows = [];
 $summaryPairs = [];
@@ -218,6 +219,7 @@ if ($format === 'excel') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($reportTitle); ?> - <?php echo htmlspecialchars($namaToko); ?></title>
+    <link rel="stylesheet" href="assets/css/dynamic.php">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -261,17 +263,17 @@ if ($format === 'excel') {
             transition: all 0.16s ease;
         }
         .t-btn-pdf {
-            background: #1c385a;
+            background: linear-gradient(135deg, var(--color-primary, #0284c7), var(--color-primary-dark, #0369a1));
             color: #ffffff;
-            box-shadow: 0 6px 14px -4px rgba(28, 56, 90, 0.45);
+            box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.35);
         }
-        .t-btn-pdf:hover { background: #142a45; }
+        .t-btn-pdf:hover { filter: brightness(0.95); }
         .t-btn-excel {
-            background: #0f766e;
+            background: var(--color-success, #10b981);
             color: #ffffff;
-            box-shadow: 0 6px 14px -4px rgba(15, 118, 110, 0.4);
+            box-shadow: 0 6px 14px -4px rgba(16, 185, 129, 0.35);
         }
-        .t-btn-excel:hover { background: #115e59; }
+        .t-btn-excel:hover { filter: brightness(0.95); }
         .t-btn-back {
             background: #ffffff;
             color: #334155;

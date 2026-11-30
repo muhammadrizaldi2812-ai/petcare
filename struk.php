@@ -31,7 +31,7 @@ if (!$trx) {
     exit();
 }
 
-$nama_toko = $pengaturanModel->get('nama_toko') ?? APP_NAME;
+$nama_toko = html_entity_decode(html_entity_decode($pengaturanModel->get('nama_toko') ?? APP_NAME, ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8');
 $alamat_toko = $pengaturanModel->get('alamat_toko') ?? 'Jl. Pet Kingdom No. 45';
 $telepon_toko = $pengaturanModel->get('telepon_toko') ?? '0812-3456-7890';
 $footer_struk = $pengaturanModel->get('footer_struk') ?? 'Terima kasih telah mempercayakan anabul kepada kami!';
@@ -48,6 +48,7 @@ while ($d = $details->fetch(PDO::FETCH_ASSOC)) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Struk Pembayaran - <?php echo htmlspecialchars($trx['no_faktur']); ?></title>
+    <link rel="stylesheet" href="assets/css/dynamic.php">
     <link rel="stylesheet" href="assets/css/print.css">
 </head>
 <body class="print-receipt">
@@ -55,7 +56,7 @@ while ($d = $details->fetch(PDO::FETCH_ASSOC)) {
         <a href="<?php echo $customer_view ? 'portal/riwayat.php' : 'penjualan.php'; ?>" style="flex: 1; text-align: center; background: #64748b; color: white; padding: 10px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold;">
             ← <?php echo $customer_view ? 'Kembali ke Riwayat' : 'Kembali ke Kasir'; ?>
         </a>
-        <button onclick="window.print()" style="flex: 1; background: #0284c7; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold;">
+        <button onclick="window.print()" style="flex: 1; background: linear-gradient(135deg, var(--color-primary, #0284c7), var(--color-primary-dark, #0369a1)); color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold;">
             <svg style="width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none;vertical-align:middle;margin-right:4px;" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect width="12" height="8" x="6" y="14"></rect></svg> Cetak Struk
         </button>
     </div>

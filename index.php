@@ -258,7 +258,7 @@ if (isLoggedIn()) {
         }
 
         .lp-gradient-text {
-            background: linear-gradient(135deg, var(--lp-primary) 0%, #0ea5e9 55%, #0369a1 100%);
+            background: linear-gradient(135deg, var(--lp-primary) 0%, var(--lp-primary-dark) 100%);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
@@ -592,7 +592,7 @@ if (isLoggedIn()) {
             top: 12px;
             right: 12px;
             z-index: 3;
-            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            background: linear-gradient(135deg, var(--lp-primary), var(--lp-primary-dark));
             color: #ffffff;
             font-size: 0.72rem;
             font-weight: 700;
@@ -600,7 +600,7 @@ if (isLoggedIn()) {
             text-transform: uppercase;
             padding: 5px 12px;
             border-radius: 999px;
-            box-shadow: 0 6px 14px rgba(2, 132, 199, 0.4);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25);
         }
 
         .lp-plan-tier {
@@ -795,14 +795,14 @@ if (isLoggedIn()) {
 
         /* Bottom CTA Banner */
         .lp-cta-box {
-            background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
+            background: linear-gradient(135deg, #0f172a 0%, var(--lp-primary-dark) 100%);
             border-radius: 24px;
             padding: 52px 36px;
             text-align: center;
             color: #ffffff;
             position: relative;
             overflow: hidden;
-            box-shadow: 0 24px 48px -18px rgba(3, 105, 161, 0.45);
+            box-shadow: 0 24px 48px -18px rgba(15, 23, 42, 0.38);
         }
 
         .lp-cta-box h2 {

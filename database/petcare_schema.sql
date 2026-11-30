@@ -39,12 +39,13 @@ CREATE TABLE IF NOT EXISTS hewan_peliharaan (
     id_hewan INT AUTO_INCREMENT PRIMARY KEY,
     id_customer INT NOT NULL,
     nama_hewan VARCHAR(100) NOT NULL,
-    spesies ENUM('Kucing', 'Anjing', 'Kelinci', 'Lainnya') NOT NULL,
+    spesies VARCHAR(60) NOT NULL,
     ras VARCHAR(100) NULL,
     tanggal_lahir DATE NULL,
     berat_badan DECIMAL(5,2) NULL,
     catatan_alergi TEXT NULL,
     catatan_kebiasaan TEXT NULL,
+    foto_hewan VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_customer) REFERENCES customer(id_customer) ON DELETE CASCADE
 ) ENGINE=InnoDB;

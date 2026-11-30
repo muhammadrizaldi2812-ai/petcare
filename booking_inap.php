@@ -8,6 +8,7 @@ require_once 'models/Kandang.php';
 require_once 'models/Hewan.php';
 require_once 'models/Customer.php';
 require_once 'models/Pengaturan.php';
+require_once 'models/PembayaranOnline.php';
 
 $database = new Database();
 $db = $database->getConnection();
@@ -16,18 +17,47 @@ $kandangModel = new Kandang($db);
 $hewanModel = new Hewan($db);
 $customerModel = new Customer($db);
 $pengaturanModel = new Pengaturan($db);
+$payOnlineModel = new PembayaranOnline($db);
 
 $message = '';
 $message_type = '';
+if (!empty($_SESSION['flash_booking_msg'])) {
+    $message = $_SESSION['flash_booking_msg'];
+    $message_type = $_SESSION['flash_booking_type'] ?? 'success';
+    unset($_SESSION['flash_booking_msg'], $_SESSION['flash_booking_type']);
+}
 $current_role = $_SESSION['user_role'];
 
 $hourly_penalty_rate = (float)($pengaturanModel->get('tarif_denda_overstay_per_jam') ?? 15000);
+$status_filter = $_GET['status'] ?? null;
 
 // Handle Actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
-    if ($action === 'add_care_log') {
+    if ($action === 'verify_online_payment') {
+        $idPay = (int)($_POST['id_pembayaran'] ?? 0);
+        $res = $payOnlineModel->verifyPayment($idPay, (int)($_SESSION['user_id'] ?? 0));
+        if ($res['success']) {
+            $message = !empty($res['settled'])
+                ? 'Pembayaran online diverifikasi! Tagihan inap lunas, struk dicatat, dan kamar kembali tersedia.'
+                : 'Pembayaran online diverifikasi! Nominal otomatis ditambahkan ke DP / uang muka reservasi.';
+            $message_type = 'success';
+        } else {
+            $message = 'Gagal memverifikasi pembayaran: ' . ($res['error'] ?? 'Terjadi kesalahan.');
+            $message_type = 'error';
+        }
+    } elseif ($action === 'reject_online_payment') {
+        $idPay = (int)($_POST['id_pembayaran'] ?? 0);
+        $alasan = sanitizeInput($_POST['catatan_admin'] ?? 'Bukti pembayaran tidak valid.');
+        if ($payOnlineModel->rejectPayment($idPay, (int)($_SESSION['user_id'] ?? 0), $alasan)) {
+            $message = 'Pembayaran online ditolak dan catatan dikirim ke portal pelanggan.';
+            $message_type = 'success';
+        } else {
+            $message = 'Gagal menolak pembayaran.';
+            $message_type = 'error';
+        }
+    } elseif ($action === 'add_care_log') {
         $id_inap = (int)($_POST['id_inap'] ?? 0);
         $kategori = trim($_POST['kategori'] ?? 'Aktivitas');
         $kondisi = sanitizeInput($_POST['kondisi'] ?? 'Sehat & Aktif');
@@ -93,6 +123,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $message = "Gagal menyiapkan pembayaran. Pastikan status inap masih Check-In.";
             $message_type = 'error';
         }
+    } elseif ($action === 'complete_paid_checkout') {
+        $id = (int)$_POST['id_inap'];
+        $stayData = $inapModel->readOne($id);
+        $bill = $inapModel->calculateBill($id, $hourly_penalty_rate);
+
+        if (!$stayData || !$bill || $stayData['status_inap'] !== 'Check-In') {
+            $message = "Gagal menyelesaikan check-out. Pastikan status inap masih Check-In.";
+            $message_type = 'error';
+        } else {
+            $sisaTagihan = max(0, (float)$bill['total_biaya_akhir'] - (float)($stayData['uang_muka_dp'] ?? 0));
+            $adaDenda = ((float)$bill['denda_overstay'] > 0);
+
+            if ($adaDenda || $sisaTagihan > 0) {
+                // Jika ternyata di server ada denda overstay atau sisa tagihan, arahkan ke POS Minimart
+                if ($inapModel->prepareCheckout($id, $hourly_penalty_rate)) {
+                    header('Location: penjualan.php?stay_checkout=' . $id);
+                    exit();
+                } else {
+                    $message = "Gagal menyiapkan tagihan ke POS.";
+                    $message_type = 'error';
+                }
+            } else {
+                // Lunas tanpa denda: selesaikan otomatis & terbitkan struk
+                if ($inapModel->prepareCheckout($id, $hourly_penalty_rate)) {
+                    require_once 'models/Penjualan.php';
+                    $penjualanModel = new Penjualan($db);
+                    $res = $penjualanModel->processCheckout(
+                        (int)$stayData['id_customer'],
+                        (int)($_SESSION['user_id'] ?? 0),
+                        [],
+                        $id,
+                        0
+                    );
+                    if (!empty($res['success'])) {
+                        $noFaktur = htmlspecialchars($res['no_faktur'] ?? '');
+                        $idPenjualan = (int)($res['id_penjualan'] ?? 0);
+                        $message = "Check-out selesai & struk <strong>{$noFaktur}</strong> berhasil diterbitkan otomatis! Kamar kini tersedia kembali. <a href=\"struk.php?id={$idPenjualan}\" target=\"_blank\" style=\"color: inherit; text-decoration: underline; font-weight: 700; margin-left: 6px;\">Lihat / Cetak Struk</a>";
+                        $message_type = 'success';
+                    } else {
+                        $message = "Gagal menerbitkan struk otomatis: " . ($res['error'] ?? 'Terjadi kesalahan.');
+                        $message_type = 'error';
+                    }
+                } else {
+                    $message = "Gagal memproses check-out.";
+                    $message_type = 'error';
+                }
+            }
+        }
     } elseif ($action === 'cancel') {
         $id = (int)$_POST['id_inap'];
         if ($inapModel->cancelBooking($id)) {
@@ -100,12 +178,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $message_type = 'success';
         }
     }
+
+    // Post-Redirect-Get agar refresh (F5) tidak mengirim ulang konfirmasi/aksi sebelumnya
+    if ($message !== '') {
+        $_SESSION['flash_booking_msg'] = $message;
+        $_SESSION['flash_booking_type'] = $message_type;
+    }
+    $redirectUrl = 'booking_inap.php' . (!empty($status_filter) ? '?status=' . urlencode($status_filter) : '');
+    header('Location: ' . $redirectUrl);
+    exit();
 }
 
-$status_filter = $_GET['status'] ?? null;
 $staysList = $inapModel->readAll($status_filter);
 $availableCages = $kandangModel->readAll(true)->fetchAll(PDO::FETCH_ASSOC);
 $pets = $hewanModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
+$pendingOnlinePayments = $payOnlineModel->getPendingAll();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -191,6 +278,74 @@ $pets = $hewanModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 <?php endif; ?>
 
+                <?php if (!empty($pendingOnlinePayments)): ?>
+                <div class="data-card" style="margin-bottom: 22px; border-color: var(--color-primary-border, #bae6fd);">
+                    <div class="data-card-header" style="background: var(--color-primary-soft);">
+                        <h3 class="data-card-title" style="color: var(--color-primary-dark);">
+                            <i class="bi bi-wallet2"></i> Verifikasi Pembayaran Online Masuk (<?php echo count($pendingOnlinePayments); ?>)
+                        </h3>
+                        <span class="badge badge-info">Menunggu Konfirmasi</span>
+                    </div>
+                    <div class="data-card-body" style="padding: 0;">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Kode / Waktu</th>
+                                        <th>Pelanggan &amp; Anabul</th>
+                                        <th>Metode</th>
+                                        <th>Nominal</th>
+                                        <th>Bukti</th>
+                                        <th style="text-align: right;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($pendingOnlinePayments as $pp): ?>
+                                    <tr>
+                                        <td>
+                                            <span class="badge badge-secondary" style="font-family: var(--font-mono);"><?php echo htmlspecialchars($pp['kode_pembayaran']); ?></span><br>
+                                            <small class="text-muted"><?php echo formatTanggalWaktu($pp['created_at']); ?></small>
+                                        </td>
+                                        <td>
+                                            <strong><?php echo htmlspecialchars($pp['nama_customer']); ?></strong><br>
+                                            <small class="text-muted"><?php echo htmlspecialchars($pp['nama_hewan']); ?> · Kamar <?php echo htmlspecialchars($pp['nomor_kandang']); ?> (<?php echo htmlspecialchars($pp['jenis_bayar']); ?>)</small>
+                                        </td>
+                                        <td>
+                                            <strong><?php echo htmlspecialchars($pp['channel']); ?></strong>
+                                            <?php if (!empty($pp['referensi'])): ?><br><small class="text-muted">Ref: <?php echo htmlspecialchars($pp['referensi']); ?></small><?php endif; ?>
+                                        </td>
+                                        <td><strong style="color: var(--color-primary);"><?php echo formatCurrency($pp['nominal']); ?></strong></td>
+                                        <td>
+                                            <?php if (!empty($pp['bukti_file'])): ?>
+                                                <a href="<?php echo htmlspecialchars($pp['bukti_file']); ?>" target="_blank" class="btn btn-sm btn-secondary"><i class="bi bi-eye"></i> Lihat</a>
+                                            <?php else: ?>
+                                                <small class="text-muted">Tanpa lampiran</small>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <div style="display: inline-flex; gap: 6px;">
+                                                <form method="POST" style="margin: 0;" onsubmit="return confirm('Verifikasi dan terima pembayaran ini?');">
+                                                    <input type="hidden" name="action" value="verify_online_payment">
+                                                    <input type="hidden" name="id_pembayaran" value="<?php echo (int)$pp['id_pembayaran']; ?>">
+                                                    <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check-lg"></i> Terima</button>
+                                                </form>
+                                                <form method="POST" style="margin: 0;" onsubmit="return confirm('Tolak konfirmasi pembayaran ini?');">
+                                                    <input type="hidden" name="action" value="reject_online_payment">
+                                                    <input type="hidden" name="id_pembayaran" value="<?php echo (int)$pp['id_pembayaran']; ?>">
+                                                    <input type="hidden" name="catatan_admin" value="Dana belum diterima / bukti tidak valid.">
+                                                    <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-x-lg"></i> Tolak</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <?php endif; ?>
+
                 <div style="display: flex; justify-content: flex-start; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
                     <a href="booking_inap.php" class="btn btn-sm <?php echo empty($status_filter) ? 'btn-primary' : 'btn-secondary'; ?>">Semua</a>
                     <a href="booking_inap.php?status=Check-In" class="btn btn-sm <?php echo ($status_filter === 'Check-In') ? 'btn-primary' : 'btn-secondary'; ?>">Sedang Inap (Aktif)</a>
@@ -214,7 +369,7 @@ $pets = $hewanModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
                     <div class="stay-card" style="<?php echo $isOverstay ? 'border-left: 6px solid #ef4444;' : ''; ?>">
                         <div class="stay-info">
                             <h4>
-                                <img src="<?php echo ($stay['spesies'] === 'Kucing') ? 'assets/img/pet-cat-cozy.jpg' : 'assets/img/pet-dog-comfort.jpg'; ?>" alt="<?php echo htmlspecialchars($stay['spesies']); ?>" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 4px;">
+                                <img src="<?php echo htmlspecialchars(Hewan::getPhotoUrl($stay)); ?>" alt="<?php echo htmlspecialchars($stay['nama_hewan']); ?>" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; border: 1px solid #cbd5e1;">
                                 <?php echo htmlspecialchars($stay['nama_hewan']); ?> 
                                 <span style="font-size: 0.9rem; font-weight: normal; color: #64748b;">(Pemilik: <?php echo htmlspecialchars($stay['nama_customer']); ?> - <?php echo htmlspecialchars($stay['customer_telepon']); ?>)</span>
                             </h4>
@@ -387,12 +542,12 @@ $pets = $hewanModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
             </div>
 
             <form method="POST" id="checkoutForm">
-                <input type="hidden" name="action" value="prepare_checkout">
+                <input type="hidden" name="action" id="co_action" value="prepare_checkout">
                 <input type="hidden" name="id_inap" id="co_id_inap">
 
                 <div style="display: flex; justify-content: flex-end; gap: 10px;">
                     <button type="button" class="btn btn-secondary" onclick="closeCheckoutModal()">Batal</button>
-                    <button type="submit" class="btn btn-success">Lanjutkan ke Kasir POS</button>
+                    <button type="submit" id="co_submit_btn" class="btn btn-primary">Lanjutkan ke Kasir POS</button>
                 </div>
             </form>
         </div>
@@ -461,14 +616,36 @@ $pets = $hewanModel->readAll()->fetchAll(PDO::FETCH_ASSOC);
                 html += `<div style="color: #166534;">Overstay: Tepat Waktu (Rp 0)</div>`;
             }
 
+            const isAutoSettle = (denda <= 0 && sisaBayar <= 0);
+            const coAction = document.getElementById('co_action');
+            const coBtn = document.getElementById('co_submit_btn');
+
+            if (isAutoSettle) {
+                coAction.value = 'complete_paid_checkout';
+                coBtn.className = 'btn btn-primary';
+                coBtn.innerHTML = '<i class="bi bi-receipt"></i> Selesaikan &amp; Terbitkan Struk';
+            } else {
+                coAction.value = 'prepare_checkout';
+                coBtn.className = 'btn btn-primary';
+                coBtn.innerHTML = (denda > 0)
+                    ? '<i class="bi bi-cart-check"></i> Lanjutkan Bayar Denda ke POS'
+                    : '<i class="bi bi-cart-check"></i> Lanjutkan ke Kasir POS';
+            }
+
             html += `
                 <hr style="margin: 8px 0; border: none; border-top: 1px dashed #cbd5e1;">
                 <div>Total Biaya Layanan: <strong>${formatRp(totalAkhir)}</strong></div>
-                <div>Uang Muka (DP): -${formatRp(dp)}</div>
-                <div style="font-size: 1.15rem; color: #0284c7; font-weight: bold; margin-top: 5px;">
+                <div>Uang Muka / Terbayar (DP): -${formatRp(dp)}</div>
+                <div style="font-size: 1.15rem; color: var(--color-primary); font-weight: bold; margin-top: 5px;">
                     Sisa Pelunasan: ${formatRp(sisaBayar)}
                 </div>
-                <small>Tagihan akan dibawa ke POS. Status selesai dan kamar tersedia setelah pembayaran berhasil.</small>
+                <small style="color: ${isAutoSettle ? '#166534' : '#475569'};">
+                    ${isAutoSettle
+                        ? 'Tagihan sudah lunas tanpa denda overstay. Klik tombol di bawah untuk langsung menyelesaikan check-out, mengosongkan kamar, dan menerbitkan struk otomatis.'
+                        : (denda > 0
+                            ? 'Terdapat tagihan denda overstay. Pembayaran dilanjutkan melalui POS Minimart agar denda terhitung dalam 1 struk final.'
+                            : 'Tagihan akan dibawa ke POS Minimart. Status selesai dan kamar tersedia setelah pembayaran berhasil.')}
+                </small>
             `;
 
             document.getElementById('billSummary').innerHTML = html;

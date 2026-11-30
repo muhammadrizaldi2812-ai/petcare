@@ -11,7 +11,9 @@ $customerModel = new Customer($db);
 $penjualanModel = new Penjualan($db);
 
 $customer_id = $_SESSION['customer_id'];
-$history = $penjualanModel->getCustomerHistory($customer_id);
+$history = array_values(array_filter($penjualanModel->getCustomerHistory($customer_id), function ($h) {
+    return empty($h['hidden_by_customer']);
+}));
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -32,7 +34,9 @@ $history = $penjualanModel->getCustomerHistory($customer_id);
             <a href="my_pets.php" class="portal-link">Anabul Saya</a>
             <a href="track.php" class="portal-link">Live Tracking</a>
             <a href="booking.php" class="portal-link">Booking Online</a>
+            <a href="pembayaran.php" class="portal-link">Pembayaran</a>
             <a href="riwayat.php" class="portal-link active">Riwayat Struk</a>
+            <a href="profil.php" class="portal-link">Profil</a>
             <a href="index.php?action=logout" class="portal-link" style="color: #ef4444;">Keluar</a>
         </div>
     </nav>

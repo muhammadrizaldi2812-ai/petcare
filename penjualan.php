@@ -263,7 +263,7 @@ if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
                                 </div>
                             </div>
                             <div style="margin-top: 10px;">
-                                <div style="font-size: 1.05rem; font-weight: 700; color: #0284c7;">
+                                <div style="font-size: 1.05rem; font-weight: 700; color: var(--color-primary);">
                                     <?php echo formatCurrency($p['harga_jual']); ?>
                                 </div>
                                 <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">
@@ -318,7 +318,7 @@ if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
                         <div style="border-top: 2px dashed #e2e8f0; padding-top: 12px;">
                             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;">
                                 <span style="font-size: 1rem; color: #475569; font-weight: 600;">Total Bayar:</span>
-                                <span id="totalBayarDisplay" style="font-size: 1.5rem; font-weight: 800; color: #0284c7;">Rp 0</span>
+                                <span id="totalBayarDisplay" style="font-size: 1.5rem; font-weight: 800; color: var(--color-primary);">Rp 0</span>
                             </div>
 
                             <div class="form-group" style="margin-bottom: 8px;">
@@ -341,7 +341,7 @@ if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
 
                             <div style="display: flex; gap: 8px;">
                                 <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="clearCart()">Batal</button>
-                                <button type="submit" class="btn btn-success" style="flex: 2; font-weight: bold; font-size: 1rem;">
+                                <button type="submit" class="btn btn-primary" style="flex: 2; font-weight: bold; font-size: 1rem;">
                                     <i class="bi bi-printer"></i> Bayar & Cetak Nota
                                 </button>
                             </div>

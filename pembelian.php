@@ -200,7 +200,7 @@ $purchases = $pembelianModel->readAll();
                 </table>
 
                 <div style="text-align: right; margin-bottom: 20px; font-size: 1.15rem; font-weight: bold;">
-                    Total Pengadaan: <span id="grandTotalDisplay" style="color: #0284c7;">Rp 0</span>
+                    Total Pengadaan: <span id="grandTotalDisplay" style="color: var(--color-primary);">Rp 0</span>
                 </div>
 
                 <div style="display: flex; justify-content: flex-end; gap: 10px;">

@@ -172,8 +172,14 @@ class Inap {
         return false;
     }
 
+    private function ensurePetSchema() {
+        require_once __DIR__ . '/Hewan.php';
+        Hewan::ensureSchema($this->conn);
+    }
+
     public function readAll($status = null) {
-        $query = "SELECT r.*, h.nama_hewan, h.spesies, h.ras, c.nama_customer, c.telepon as customer_telepon,
+        $this->ensurePetSchema();
+        $query = "SELECT r.*, h.nama_hewan, h.spesies, h.ras, h.foto_hewan, c.nama_customer, c.telepon as customer_telepon,
                          k.nomor_kandang, k.ukuran, k.tarif_per_malam
                   FROM " . $this->table_name . " r
                   JOIN hewan_peliharaan h ON r.id_hewan = h.id_hewan
@@ -194,7 +200,8 @@ class Inap {
     }
 
     public function readOne($id) {
-        $query = "SELECT r.*, h.nama_hewan, h.spesies, h.ras, h.catatan_alergi, h.catatan_kebiasaan,
+        $this->ensurePetSchema();
+        $query = "SELECT r.*, h.nama_hewan, h.spesies, h.ras, h.foto_hewan, h.catatan_alergi, h.catatan_kebiasaan,
                          c.id_customer, c.nama_customer, c.telepon as customer_telepon,
                          k.nomor_kandang, k.ukuran, k.tarif_per_malam
                   FROM " . $this->table_name . " r
@@ -210,7 +217,8 @@ class Inap {
     }
 
     public function getCustomerBookings($id_customer) {
-        $query = "SELECT r.*, h.nama_hewan, h.spesies, h.ras, h.catatan_alergi, k.nomor_kandang, k.ukuran, k.tarif_per_malam
+        $this->ensurePetSchema();
+        $query = "SELECT r.*, h.nama_hewan, h.spesies, h.ras, h.foto_hewan, h.catatan_alergi, k.nomor_kandang, k.ukuran, k.tarif_per_malam
                   FROM " . $this->table_name . " r
                   JOIN hewan_peliharaan h ON r.id_hewan = h.id_hewan
                   JOIN kandang k ON r.id_kandang = k.id_kandang
