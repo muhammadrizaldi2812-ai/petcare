@@ -217,10 +217,11 @@ CREATE TABLE IF NOT EXISTS pembayaran_online (
 -- DATA AWAL MINIMAL (FRESH LAUNCH - TANPA DATA DUMMY)
 -- ============================================================================
 
--- Akun Administrator Awal (Segera ubah password di menu Staf & Pengguna setelah login pertama)
--- Default login: username = admin | password = password
+-- Akun Staf Awal (Segera ubah password di menu Staf & Pengguna setelah login pertama)
+-- Default login: admin / password  |  kasir1 / password
 INSERT INTO users (id_user, nama, username, password, role) VALUES
-(1, 'Administrator PetCare', 'admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin')
+(1, 'Administrator PetCare', 'admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin'),
+(2, 'Kasir PetCare', 'kasir1', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'kasir')
 ON DUPLICATE KEY UPDATE nama=VALUES(nama);
 
 -- Pengaturan Sistem & Tema Default
