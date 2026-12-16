@@ -107,7 +107,7 @@ class Inap {
 
     public function prepareCheckout($id_inap, $hourly_rate = 15000) {
         $row = $this->readOne($id_inap);
-        if (!$row || $row['status_inap'] !== 'Check-In') return false;
+        if (!$row || !in_array($row['status_inap'], ['Check-In', 'Booking'], true)) return false;
 
         $bill = $this->calculateBill($id_inap, $hourly_rate);
         if (!$bill) return false;
@@ -117,7 +117,7 @@ class Inap {
                       tgl_aktual_keluar = NOW(),
                       biaya_denda_overstay = :denda,
                       total_biaya_akhir = :total
-                  WHERE id_inap = :id AND status_inap = 'Check-In' AND id_penjualan IS NULL";
+                  WHERE id_inap = :id AND status_inap IN ('Check-In', 'Booking') AND id_penjualan IS NULL";
         $stmt = $this->conn->prepare($query);
         $stmt->execute([
             ':denda' => $bill['denda_overstay'],

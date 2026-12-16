@@ -104,7 +104,7 @@ if (isCustomerLoggedIn()) {
             align-items: center;
             justify-content: center;
             font-size: 1.15rem;
-            box-shadow: 0 6px 14px rgba(2, 132, 199, 0.25);
+            box-shadow: 0 6px 14px var(--color-primary-shadow, rgba(2, 132, 199, 0.25));
         }
 
         .lp-nav-links {
@@ -151,11 +151,11 @@ if (isCustomerLoggedIn()) {
         .lp-btn-primary {
             background: linear-gradient(135deg, var(--lp-primary), var(--lp-primary-dark));
             color: #ffffff;
-            box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.45);
+            box-shadow: 0 8px 20px -4px var(--color-primary-shadow, rgba(2, 132, 199, 0.45));
         }
 
         .lp-btn-primary:hover {
-            box-shadow: 0 12px 26px -4px rgba(2, 132, 199, 0.55);
+            box-shadow: 0 12px 26px -4px var(--color-primary-shadow-strong, rgba(2, 132, 199, 0.55));
             color: #ffffff;
         }
 
@@ -194,7 +194,7 @@ if (isCustomerLoggedIn()) {
             padding: 84px 0 72px;
             overflow: hidden;
             background:
-                radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 20%), rgba(2, 132, 199, 0.12), transparent 60%),
+                radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 20%), var(--color-primary-glow, rgba(2, 132, 199, 0.14)), transparent 60%),
                 linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
             border-bottom: 1px solid var(--lp-border);
         }
@@ -356,7 +356,7 @@ if (isCustomerLoggedIn()) {
             position: absolute;
             inset: -16px;
             border-radius: 32px;
-            background: radial-gradient(circle at 60% 40%, rgba(14, 165, 233, 0.22), rgba(2, 132, 199, 0.04) 65%, transparent 80%);
+            background: radial-gradient(circle at 60% 40%, var(--color-primary-glow-strong, rgba(14, 165, 233, 0.22)), var(--color-primary-soft, rgba(2, 132, 199, 0.04)) 65%, transparent 80%);
             z-index: 0;
             pointer-events: none;
         }
@@ -580,15 +580,15 @@ if (isCustomerLoggedIn()) {
         }
 
         .lp-plan-featured {
-            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            background: linear-gradient(180deg, var(--color-primary-deeper, #0f172a) 0%, var(--color-primary-deep, #1e293b) 100%);
             color: #ffffff;
-            border-color: rgba(56, 189, 248, 0.45);
-            box-shadow: 0 22px 44px -14px rgba(2, 132, 199, 0.35);
+            border-color: var(--color-primary-border, rgba(56, 189, 248, 0.45));
+            box-shadow: 0 22px 44px -14px var(--color-primary-shadow, rgba(2, 132, 199, 0.35));
         }
 
         .lp-plan-featured:hover {
-            border-color: #38bdf8;
-            box-shadow: 0 26px 50px -14px rgba(2, 132, 199, 0.45);
+            border-color: var(--color-primary-tint, #38bdf8);
+            box-shadow: 0 26px 50px -14px var(--color-primary-shadow-strong, rgba(2, 132, 199, 0.45));
         }
 
         .lp-plan-badge {
@@ -616,7 +616,7 @@ if (isCustomerLoggedIn()) {
             margin-bottom: 6px;
         }
 
-        .lp-plan-featured .lp-plan-tier { color: #38bdf8; }
+        .lp-plan-featured .lp-plan-tier { color: var(--color-primary-tint, #38bdf8); }
 
         .lp-plan h3 {
             margin: 0 0 8px;
@@ -699,8 +699,8 @@ if (isCustomerLoggedIn()) {
         }
 
         .lp-plan-featured .lp-check {
-            background: rgba(56, 189, 248, 0.2);
-            color: #38bdf8;
+            background: var(--color-primary-soft-dark, rgba(56, 189, 248, 0.2));
+            color: var(--color-primary-tint, #38bdf8);
         }
 
         .lp-plan-cta {
@@ -733,7 +733,7 @@ if (isCustomerLoggedIn()) {
 
         .lp-bento-card:hover {
             transform: translateY(-3px);
-            border-color: rgba(2, 132, 199, 0.35);
+            border-color: var(--color-primary-border, rgba(2, 132, 199, 0.35));
             box-shadow: 0 16px 34px -14px rgba(15, 23, 42, 0.08);
         }
 
@@ -745,14 +745,14 @@ if (isCustomerLoggedIn()) {
             width: 48px;
             height: 48px;
             border-radius: 14px;
-            background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
-            border: 1px solid rgba(2, 132, 199, 0.18);
+            background: linear-gradient(135deg, var(--color-primary-soft, #f0f9ff) 0%, #ffffff 100%);
+            border: 1px solid var(--color-primary-border, rgba(2, 132, 199, 0.18));
             color: var(--lp-primary);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             margin-bottom: 18px;
-            box-shadow: 0 6px 14px rgba(2, 132, 199, 0.08);
+            box-shadow: 0 6px 14px var(--color-primary-soft, rgba(2, 132, 199, 0.08));
         }
 
         .lp-bento-icon svg {
@@ -792,14 +792,14 @@ if (isCustomerLoggedIn()) {
             font-weight: 600;
             color: var(--lp-primary-dark);
             background: #ffffff;
-            border: 1px solid rgba(2, 132, 199, 0.2);
+            border: 1px solid var(--color-primary-border, rgba(2, 132, 199, 0.2));
             padding: 5px 11px;
             border-radius: 999px;
         }
 
         /* Bottom CTA Banner */
         .lp-cta-box {
-            background: linear-gradient(135deg, #0f172a 0%, var(--lp-primary-dark) 100%);
+            background: linear-gradient(135deg, var(--color-primary-deeper, #0f172a) 0%, var(--lp-primary-dark) 100%);
             border-radius: 24px;
             padding: 52px 36px;
             text-align: center;
@@ -1138,7 +1138,7 @@ if (isCustomerLoggedIn()) {
                             <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Tempat makan dan minum</span></li>
                             <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Pembersihan area kamar rutin</span></li>
                         </ul>
-                        <a href="portal/index.php" class="lp-btn lp-btn-secondary lp-plan-cta">Reservasi Kamar</a>
+                        <a href="login.php" class="lp-btn lp-btn-secondary lp-plan-cta">Reservasi Kamar</a>
                     </div>
                 </article>
 
@@ -1160,7 +1160,7 @@ if (isCustomerLoggedIn()) {
                             <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Tempat makan dan minum</span></li>
                             <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Pembersihan area kamar rutin</span></li>
                         </ul>
-                        <a href="portal/index.php" class="lp-btn lp-btn-secondary lp-plan-cta">Reservasi Kamar</a>
+                        <a href="login.php" class="lp-btn lp-btn-secondary lp-plan-cta">Reservasi Kamar</a>
                     </div>
                 </article>
 
@@ -1182,7 +1182,7 @@ if (isCustomerLoggedIn()) {
                             <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Tempat makan dan minum</span></li>
                             <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Pembersihan area kamar rutin</span></li>
                         </ul>
-                        <a href="portal/index.php" class="lp-btn lp-btn-secondary lp-plan-cta">Reservasi Kamar</a>
+                        <a href="login.php" class="lp-btn lp-btn-secondary lp-plan-cta">Reservasi Kamar</a>
                     </div>
                 </article>
 
@@ -1205,7 +1205,7 @@ if (isCustomerLoggedIn()) {
                             <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Tempat makan dan minum</span></li>
                             <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Pembersihan area kamar prioritas</span></li>
                         </ul>
-                        <a href="portal/index.php" class="lp-btn lp-btn-primary lp-plan-cta">Reservasi VIP</a>
+                        <a href="login.php" class="lp-btn lp-btn-primary lp-plan-cta">Reservasi VIP</a>
                     </div>
                 </article>
             </div>

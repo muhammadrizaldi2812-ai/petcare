@@ -24,10 +24,6 @@ $userAvatarInitial = strtoupper(substr($currentUserName, 0, 1));
             <span><?php echo date('d M Y'); ?></span>
         </div>
 
-        <a href="portal/index.php" target="_blank" class="btn btn-sm btn-secondary" style="font-weight: 600;" title="Buka Portal Reservasi Pelanggan">
-            <i class="bi bi-globe2 text-primary"></i> Portal Pelanggan
-        </a>
-
         <div class="user-profile-widget">
             <div class="user-avatar-wrapper">
                 <div class="user-avatar">

@@ -193,31 +193,19 @@ class OAuthHelper {
             }
         }
 
-        // 3. Jika belum ada, buat akun pelanggan baru otomatis
+        // 3. Jika belum terdaftar, simpan data OAuth sementara dan arahkan ke form Daftar untuk melengkapi data & password
         if (!$cust) {
-            $randomPass = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
-            $ins = $db->prepare(
-                "INSERT INTO customer (nama_customer, telepon, email, alamat, password, is_active, oauth_provider, oauth_subject)
-                 VALUES (:nama, :telepon, :email, '', :password, 1, :provider, :subject)"
-            );
-            $ins->execute([
-                ':nama' => $name,
-                ':telepon' => '-',
-                ':email' => $email !== '' ? $email : null,
-                ':password' => $randomPass,
-                ':provider' => $provider,
-                ':subject' => $subject !== '' ? $subject : null,
-            ]);
-            $newId = (int)$db->lastInsertId();
-            $cust = [
-                'id_customer' => $newId,
-                'nama_customer' => $name,
-                'telepon' => '-',
+            $_SESSION['oauth_pending_signup'] = [
+                'provider' => $provider,
+                'subject' => $subject,
+                'email' => $email,
+                'name' => $name,
             ];
+            return 'login.php?tab=register&oauth=1';
         }
 
         session_regenerate_id(true);
-        unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['nama_lengkap'], $_SESSION['user_role']);
+        unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['nama_lengkap'], $_SESSION['user_role'], $_SESSION['oauth_pending_signup']);
         $_SESSION['customer_id'] = $cust['id_customer'];
         $_SESSION['customer_nama'] = $cust['nama_customer'];
         $_SESSION['customer_telepon'] = $cust['telepon'];
@@ -291,6 +279,22 @@ class OAuthHelper {
         return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
     }
 
+    private static function applyCurlSsl($ch) {
+        $candidates = [
+            ini_get('curl.cainfo'),
+            ini_get('openssl.cafile'),
+            'C:/laragon/etc/ssl/cacert.pem',
+            'C:\\laragon\\etc\\ssl\\cacert.pem',
+            '/etc/ssl/certs/ca-certificates.crt',
+        ];
+        foreach ($candidates as $path) {
+            if ($path && is_file($path)) {
+                curl_setopt($ch, CURLOPT_CAINFO, $path);
+                return;
+            }
+        }
+    }
+
     private static function httpPost($url, array $fields) {
         $ch = curl_init($url);
         curl_setopt_array($ch, [
@@ -300,6 +304,7 @@ class OAuthHelper {
             CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
             CURLOPT_POSTFIELDS => http_build_query($fields),
         ]);
+        self::applyCurlSsl($ch);
         $resp = curl_exec($ch);
         $err = curl_error($ch);
         curl_close($ch);
@@ -316,6 +321,7 @@ class OAuthHelper {
             CURLOPT_TIMEOUT => 15,
             CURLOPT_HTTPHEADER => $headers,
         ]);
+        self::applyCurlSsl($ch);
         $resp = curl_exec($ch);
         $err = curl_error($ch);
         curl_close($ch);

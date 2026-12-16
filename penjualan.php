@@ -28,13 +28,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $cartData = json_decode($_POST['cart_data'], true);
     $stay_checkout_id = !empty($_POST['stay_checkout_id']) ? (int)$_POST['stay_checkout_id'] : null;
 
-    if ($stay_checkout_id && $_SESSION['user_role'] !== 'kasir') {
-        $message = 'Hanya kasir yang dapat memproses pembayaran check-out Pet Hotel.';
-        $message_type = 'error';
-    } elseif (empty($cartData) || !is_array($cartData)) {
+    if (empty($cartData) || !is_array($cartData)) {
         $message = 'Keranjang belanja masih kosong!';
         $message_type = 'error';
     } else {
+        // Jika tagihan inap masih berstatus Check-In / Booking, siapkan checkout otomatis sebelum pelunasan POS
+        if ($stay_checkout_id) {
+            $stayRow = $inapModel->readOne($stay_checkout_id);
+            if ($stayRow && in_array($stayRow['status_inap'], ['Check-In', 'Booking'], true) && empty($stayRow['id_penjualan'])) {
+                $inapModel->prepareCheckout($stay_checkout_id, $hourly_penalty_rate);
+            }
+        }
+
         $result = $penjualanModel->processCheckout(
             $id_customer,
             $id_user,
@@ -58,15 +63,65 @@ $products = array_values(array_filter(
     $barangModel->readAll()->fetchAll(PDO::FETCH_ASSOC),
     function ($product) { return in_array($product['tipe_item'], ['retail', 'repack'], true); }
 ));
+
+// Ambil item khusus pelunasan Pet Hotel
+$hotelItemStmt = $db->query("SELECT id_barang, kode_barang, nama_barang FROM barang WHERE kode_barang = 'HOTEL-SETTLE' LIMIT 1");
+$hotelItem = $hotelItemStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+
+// Muat semua tagihan Pet Hotel yang belum dibayar, dikelompokkan per id_customer
+$unpaidByCustomer = [];
+try {
+    $hasOnlinePayTable = (bool)$db->query("SHOW TABLES LIKE 'pembayaran_online'")->fetchColumn();
+    $onlineSubquery = $hasOnlinePayTable
+        ? "(SELECT COUNT(*) FROM pembayaran_online po WHERE po.id_inap = r.id_inap AND po.status_bayar IN ('Menunggu', 'Menunggu_Verifikasi'))"
+        : "0";
+    $stmtUnpaid = $db->query("
+        SELECT r.id_inap, r.status_inap, r.tgl_masuk, r.tgl_estimasi_keluar,
+               r.uang_muka_dp, r.biaya_denda_overstay, r.total_biaya_akhir,
+               h.id_customer, h.nama_hewan, k.nomor_kandang, k.ukuran, k.tarif_per_malam,
+               {$onlineSubquery} AS pending_online_count
+        FROM reservasi_inap r
+        JOIN hewan_peliharaan h ON r.id_hewan = h.id_hewan
+        JOIN kandang k ON r.id_kandang = k.id_kandang
+        WHERE r.id_penjualan IS NULL
+          AND r.status_inap IN ('Menunggu_Pembayaran', 'Check-In', 'Booking')
+        ORDER BY FIELD(r.status_inap, 'Menunggu_Pembayaran', 'Check-In', 'Booking'), r.tgl_masuk DESC
+    ");
+    foreach ($stmtUnpaid->fetchAll(PDO::FETCH_ASSOC) as $u) {
+        $cid = (int)$u['id_customer'];
+        if ($u['status_inap'] === 'Menunggu_Pembayaran' && $u['total_biaya_akhir'] !== null) {
+            $totalBiaya = (float)$u['total_biaya_akhir'];
+            $denda = (float)($u['biaya_denda_overstay'] ?? 0);
+        } else {
+            $calc = $inapModel->calculateBill((int)$u['id_inap'], $hourly_penalty_rate);
+            $totalBiaya = $calc ? (float)$calc['total_biaya_akhir'] : (float)$u['tarif_per_malam'];
+            $denda = $calc ? (float)$calc['denda_overstay'] : 0;
+        }
+        $dp = (float)($u['uang_muka_dp'] ?? 0);
+        $sisaBayar = max(0, $totalBiaya - $dp);
+        $unpaidByCustomer[$cid][] = [
+            'id_inap' => (int)$u['id_inap'],
+            'status_inap' => $u['status_inap'],
+            'nama_hewan' => $u['nama_hewan'],
+            'nomor_kandang' => $u['nomor_kandang'],
+            'ukuran' => $u['ukuran'],
+            'tgl_masuk' => formatTanggalWaktu($u['tgl_masuk']),
+            'tgl_estimasi_keluar' => formatTanggalWaktu($u['tgl_estimasi_keluar']),
+            'total_biaya_akhir' => $totalBiaya,
+            'denda_overstay' => $denda,
+            'uang_muka_dp' => $dp,
+            'sisa_bayar' => $sisaBayar,
+            'pending_online_count' => (int)$u['pending_online_count'],
+        ];
+    }
+} catch (Throwable $e) {
+    $unpaidByCustomer = [];
+}
+
 $stayCheckoutPayload = null;
-if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
-    $message = 'Hanya kasir yang dapat memproses pembayaran check-out Pet Hotel.';
-    $message_type = 'error';
-} elseif (!empty($_GET['stay_checkout'])) {
+if (!empty($_GET['stay_checkout'])) {
     $pendingStay = $inapModel->getPendingCheckout((int)$_GET['stay_checkout']);
     if ($pendingStay) {
-        $hotelItemStmt = $db->query("SELECT id_barang, kode_barang, nama_barang FROM barang WHERE kode_barang = 'HOTEL-SETTLE' LIMIT 1");
-        $hotelItem = $hotelItemStmt->fetch(PDO::FETCH_ASSOC);
         if ($hotelItem) {
             $stayCheckoutPayload = [
                 'id_inap' => (int)$pendingStay['id_inap'],
@@ -102,18 +157,36 @@ if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
             display: grid;
             grid-template-columns: 1fr 420px;
             gap: 20px;
-            height: calc(100vh - 124px);
+            align-items: start;
+            margin-bottom: 36px;
         }
         .catalog-container,
         .cart-container {
             background: #ffffff;
             border: 1px solid var(--border-subtle, #e2e8f0);
             border-radius: 20px;
-            padding: 22px;
+            padding: 20px;
             display: flex;
             flex-direction: column;
+            min-height: 0;
             box-shadow: var(--shadow-card, 0 4px 20px rgba(15, 23, 42, 0.03));
+        }
+        .catalog-container {
             overflow: hidden;
+            height: calc(100vh - 220px);
+            min-height: 480px;
+        }
+        .cart-container {
+            position: sticky;
+            top: 84px;
+            max-height: calc(100vh - 110px);
+            overflow-y: auto;
+            padding-bottom: 24px;
+        }
+        #checkoutForm {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
         }
         .filter-tabs {
             display: flex;
@@ -174,9 +247,10 @@ if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
             box-shadow: 0 14px 28px -12px rgba(2, 132, 199, 0.28);
         }
         .cart-scroll {
-            flex: 1;
+            max-height: 230px;
+            min-height: 88px;
             overflow-y: auto;
-            margin: 10px 0;
+            margin: 8px 0;
             padding-right: 5px;
         }
         .quick-cash-btn {
@@ -196,10 +270,70 @@ if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
             border-color: var(--color-primary, #0284c7);
             color: var(--color-primary, #0284c7);
         }
+        .unpaid-bills-box {
+            display: none;
+            margin-bottom: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+        }
+        .unpaid-bills-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #92400e;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .unpaid-bill-item {
+            background: #ffffff;
+            border: 1px solid #fde68a;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            color: #334155;
+        }
+        .unpaid-bill-item:last-child {
+            margin-bottom: 0;
+        }
+        .unpaid-bill-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .unpaid-bill-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .unpaid-bill-badge.wait { background: #fef3c7; color: #b45309; }
+        .unpaid-bill-badge.active { background: #e0f2fe; color: #0369a1; }
+        .unpaid-bill-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #e2e8f0;
+        }
         @media (max-width: 1100px) {
             .pos-layout {
                 grid-template-columns: 1fr;
                 height: auto;
+            }
+            .catalog-container,
+            .cart-container {
+                position: static;
+                height: auto;
+                max-height: none;
             }
         }
     </style>
@@ -297,15 +431,21 @@ if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
                         <!-- Data Pelanggan -->
                         <div class="form-group" style="margin-bottom: 10px;">
                             <label for="id_customer" style="font-weight: 600; font-size: 0.85rem;">Pelanggan</label>
-                            <select id="id_customer" required class="form-control" onchange="syncCheckoutAssignments()">
-                                <?php foreach ($customers as $c): ?>
-                                    <option value="<?php echo (int)$c['id_customer']; ?>" <?php echo ((int)$c['id_customer'] === $walkInCustomerId) ? 'selected' : ''; ?>>
-                                        <?php echo htmlspecialchars($c['nama_customer']); ?><?php if ((int)$c['id_customer'] !== $walkInCustomerId): ?> (<?php echo htmlspecialchars($c['telepon']); ?>)<?php else: ?> — tanpa data pribadi<?php endif; ?>
+                            <select id="id_customer" required class="form-control" onchange="onCustomerChanged()">
+                                <?php foreach ($customers as $c):
+                                    $cid = (int)$c['id_customer'];
+                                    $unpaidCount = isset($unpaidByCustomer[$cid]) ? count($unpaidByCustomer[$cid]) : 0;
+                                ?>
+                                    <option value="<?php echo $cid; ?>" <?php echo ($cid === $walkInCustomerId) ? 'selected' : ''; ?>>
+                                        <?php echo htmlspecialchars($c['nama_customer']); ?><?php if ($cid !== $walkInCustomerId): ?> (<?php echo htmlspecialchars($c['telepon']); ?>)<?php else: ?> — tanpa data pribadi<?php endif; ?><?php if ($unpaidCount > 0): ?> — [<?php echo $unpaidCount; ?> Tagihan Belum Bayar]<?php endif; ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
-                            <small style="color: #64748b;">Pembeli dapat tetap anonim atau memilih pelanggan tertentu untuk pencatatan riwayat.</small>
+                            <small style="color: #64748b;">Pilih pelanggan untuk melihat tagihan Pet Hotel yang belum dibayar atau mencatat riwayat.</small>
                         </div>
+
+                        <!-- Tagihan Belum Dibayar milik Pelanggan Terpilih -->
+                        <div id="unpaidBillsBox" class="unpaid-bills-box"></div>
 
                         <!-- List Items Keranjang -->
                         <div class="cart-scroll" id="cartItems">
@@ -357,10 +497,133 @@ if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
     <script src="assets/js/kasir.js?v=3.2"></script>
     <script>
         const stayCheckoutPayload = <?php echo json_encode($stayCheckoutPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>;
+        const unpaidByCustomer = <?php echo json_encode($unpaidByCustomer, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>;
+        const hotelSettleItem = <?php echo json_encode($hotelItem, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>;
         let activeStayCheckoutId = null;
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
 
         function syncCheckoutAssignments() {
             document.getElementById('checkoutCustomerInput').value = document.getElementById('id_customer').value;
+        }
+
+        function onCustomerChanged() {
+            syncCheckoutAssignments();
+            // Jika ganti pelanggan, hapus item pelunasan inap pelanggan sebelumnya dari keranjang
+            if (activeStayCheckoutId && !stayCheckoutPayload) {
+                removeStayBillFromCart();
+            }
+            renderUnpaidBillsForCustomer(document.getElementById('id_customer').value);
+        }
+
+        function renderUnpaidBillsForCustomer(customerId) {
+            const box = document.getElementById('unpaidBillsBox');
+            if (!box) return;
+            const bills = unpaidByCustomer[String(customerId)] || [];
+            if (!bills.length) {
+                box.style.display = 'none';
+                box.innerHTML = '';
+                return;
+            }
+
+            const statusLabels = {
+                'Menunggu_Pembayaran': { text: 'Menunggu Pembayaran', cls: 'wait' },
+                'Check-In': { text: 'Sedang Menginap', cls: 'active' },
+                'Booking': { text: 'Booking Belum Bayar', cls: 'active' }
+            };
+
+            let html = `<div class="unpaid-bills-title"><i class="bi bi-exclamation-circle-fill"></i> Tagihan Belum Dibayar (${bills.length})</div>`;
+            bills.forEach(function (bill) {
+                const st = statusLabels[bill.status_inap] || { text: bill.status_inap, cls: 'wait' };
+                const isSelected = String(activeStayCheckoutId) === String(bill.id_inap);
+                const onlineNote = bill.pending_online_count > 0
+                    ? `<div style="margin-top:4px; color:#b45309; font-size:0.74rem;"><i class="bi bi-clock-history"></i> Ada bukti transfer online menunggu verifikasi</div>`
+                    : '';
+                const dendaNote = bill.denda_overstay > 0
+                    ? ` · Denda: Rp ${Number(bill.denda_overstay).toLocaleString('id-ID')}`
+                    : '';
+                const btnHtml = isSelected
+                    ? `<button type="button" class="btn btn-sm btn-secondary" onclick="removeStayBillFromCart()">Hapus dari Keranjang</button>`
+                    : `<button type="button" class="btn btn-sm btn-primary" onclick="addUnpaidBillToCart(${bill.id_inap})"><i class="bi bi-plus-circle"></i> Bayar Tagihan Ini</button>`;
+
+                html += `
+                    <div class="unpaid-bill-item">
+                        <div class="unpaid-bill-top">
+                            <div>
+                                <div style="font-weight:700; color:#0f172a;">Pet Hotel — ${escapeHtml(bill.nama_hewan)}</div>
+                                <div style="color:#64748b; font-size:0.75rem;">Kamar ${escapeHtml(bill.nomor_kandang)} (${escapeHtml(bill.ukuran)}) · Masuk ${escapeHtml(bill.tgl_masuk)}</div>
+                            </div>
+                            <span class="unpaid-bill-badge ${st.cls}">${st.text}</span>
+                        </div>
+                        <div style="color:#475569; font-size:0.76rem;">
+                            Total: Rp ${Number(bill.total_biaya_akhir).toLocaleString('id-ID')} · DP: Rp ${Number(bill.uang_muka_dp).toLocaleString('id-ID')}${dendaNote}
+                        </div>
+                        ${onlineNote}
+                        <div class="unpaid-bill-footer">
+                            <div>
+                                <span style="font-size:0.72rem; color:#64748b;">Sisa Bayar:</span>
+                                <strong style="font-size:0.95rem; color:#b45309; display:block;">Rp ${Number(bill.sisa_bayar).toLocaleString('id-ID')}</strong>
+                            </div>
+                            ${btnHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            box.innerHTML = html;
+            box.style.display = 'block';
+        }
+
+        function addUnpaidBillToCart(idInap) {
+            if (!hotelSettleItem) {
+                alert('Item pelunasan Pet Hotel (HOTEL-SETTLE) belum tersedia di master barang.');
+                return;
+            }
+            const customerId = String(document.getElementById('id_customer').value);
+            const bills = unpaidByCustomer[customerId] || [];
+            const bill = bills.find(b => Number(b.id_inap) === Number(idInap));
+            if (!bill) return;
+
+            // Hapus tagihan inap lain jika sebelumnya sudah ada di keranjang
+            for (let i = cart.length - 1; i >= 0; i--) {
+                if (cart[i].stay_checkout_id) {
+                    cart.splice(i, 1);
+                }
+            }
+
+            activeStayCheckoutId = String(bill.id_inap);
+            document.getElementById('stayCheckoutInput').value = bill.id_inap;
+            syncCheckoutAssignments();
+
+            cart.push({
+                id_barang: parseInt(hotelSettleItem.id_barang),
+                kode_barang: hotelSettleItem.kode_barang,
+                nama_barang: hotelSettleItem.nama_barang + ' — ' + bill.nama_hewan + ' (Kamar ' + bill.nomor_kandang + ')',
+                tipe_item: 'kandang',
+                harga_satuan: parseFloat(bill.sisa_bayar),
+                jumlah: 1,
+                stay_checkout_id: activeStayCheckoutId
+            });
+            renderCart();
+            renderUnpaidBillsForCustomer(customerId);
+        }
+
+        function removeStayBillFromCart() {
+            for (let i = cart.length - 1; i >= 0; i--) {
+                if (cart[i].stay_checkout_id) {
+                    cart.splice(i, 1);
+                }
+            }
+            activeStayCheckoutId = null;
+            document.getElementById('stayCheckoutInput').value = '';
+            renderCart();
+            renderUnpaidBillsForCustomer(document.getElementById('id_customer').value);
         }
 
         function activateStayCheckout() {
@@ -382,6 +645,7 @@ if (!empty($_GET['stay_checkout']) && $_SESSION['user_role'] !== 'kasir') {
                 stay_checkout_id: activeStayCheckoutId
             });
             renderCart();
+            renderUnpaidBillsForCustomer(stayCheckoutPayload.id_customer);
         }
 
         function setQuickCash(val) {

@@ -51,12 +51,21 @@ function removeFromCart(index) {
 }
 
 function clearCart() {
-    if (typeof activeStayCheckoutId !== 'undefined' && activeStayCheckoutId) {
+    if (typeof stayCheckoutPayload !== 'undefined' && stayCheckoutPayload) {
         window.location.href = 'booking_inap.php';
         return;
     }
     cart = [];
+    if (typeof activeStayCheckoutId !== 'undefined') {
+        activeStayCheckoutId = null;
+    }
+    const stayInput = document.getElementById('stayCheckoutInput');
+    if (stayInput) stayInput.value = '';
     renderCart();
+    if (typeof renderUnpaidBillsForCustomer === 'function') {
+        const custSel = document.getElementById('id_customer');
+        if (custSel) renderUnpaidBillsForCustomer(custSel.value);
+    }
 }
 
 function renderCart() {

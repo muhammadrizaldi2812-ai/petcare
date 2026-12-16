@@ -22,7 +22,11 @@ class Customer {
             $this->telepon = $data['telepon'] ?? '';
             $this->alamat = $data['alamat'] ?? '';
             $this->email = $data['email'] ?? null;
-            $this->password = !empty($data['password']) ? password_hash($data['password'], PASSWORD_DEFAULT) : null;
+            if (!empty($data['password_hash'])) {
+                $this->password = $data['password_hash'];
+            } else {
+                $this->password = !empty($data['password']) ? password_hash($data['password'], PASSWORD_DEFAULT) : null;
+            }
             $this->is_active = isset($data['is_active']) ? (int)$data['is_active'] : 1;
         }
 

@@ -31,6 +31,44 @@ function hexToRgba($hex, $alpha = 0.15) {
     return "rgba($r, $g, $b, $alpha)";
 }
 
+function lightenHex($hex, $ratio = 0.42) {
+    $hex = str_replace('#', '', $hex);
+    if (strlen($hex) == 3) {
+        $r = hexdec($hex[0] . $hex[0]);
+        $g = hexdec($hex[1] . $hex[1]);
+        $b = hexdec($hex[2] . $hex[2]);
+    } else {
+        $r = hexdec(substr($hex, 0, 2));
+        $g = hexdec(substr($hex, 2, 2));
+        $b = hexdec(substr($hex, 4, 2));
+    }
+    $r = (int)round($r + (255 - $r) * $ratio);
+    $g = (int)round($g + (255 - $g) * $ratio);
+    $b = (int)round($b + (255 - $b) * $ratio);
+    return sprintf('#%02x%02x%02x', $r, $g, $b);
+}
+
+function darkenHex($hex, $ratio = 0.62) {
+    $hex = str_replace('#', '', $hex);
+    if (strlen($hex) == 3) {
+        $r = hexdec($hex[0] . $hex[0]);
+        $g = hexdec($hex[1] . $hex[1]);
+        $b = hexdec($hex[2] . $hex[2]);
+    } else {
+        $r = hexdec(substr($hex, 0, 2));
+        $g = hexdec(substr($hex, 2, 2));
+        $b = hexdec(substr($hex, 4, 2));
+    }
+    $r = (int)round($r * (1 - $ratio));
+    $g = (int)round($g * (1 - $ratio));
+    $b = (int)round($b * (1 - $ratio));
+    return sprintf('#%02x%02x%02x', $r, $g, $b);
+}
+
+$warna_primary_tint = lightenHex($warna_primary, 0.42);
+$warna_primary_deep = darkenHex($warna_secondary, 0.78);
+$warna_primary_deeper = darkenHex($warna_secondary, 0.88);
+
 header('Content-Type: text/css');
 header('Cache-Control: no-cache, must-revalidate');
 header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');
@@ -40,8 +78,16 @@ header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');
     --color-primary: <?php echo $warna_primary; ?>;
     --color-primary-dark: <?php echo $warna_secondary; ?>;
     --color-primary-light: <?php echo $warna_primary; ?>;
+    --color-primary-tint: <?php echo $warna_primary_tint; ?>;
+    --color-primary-deep: <?php echo $warna_primary_deep; ?>;
+    --color-primary-deeper: <?php echo $warna_primary_deeper; ?>;
     --color-primary-soft: <?php echo hexToRgba($warna_primary, 0.12); ?>;
+    --color-primary-soft-dark: <?php echo hexToRgba($warna_primary_tint, 0.2); ?>;
     --color-primary-border: <?php echo hexToRgba($warna_primary, 0.28); ?>;
+    --color-primary-glow: <?php echo hexToRgba($warna_primary, 0.16); ?>;
+    --color-primary-glow-strong: <?php echo hexToRgba($warna_primary, 0.24); ?>;
+    --color-primary-shadow: <?php echo hexToRgba($warna_primary, 0.32); ?>;
+    --color-primary-shadow-strong: <?php echo hexToRgba($warna_primary, 0.45); ?>;
     --color-success: <?php echo $warna_success; ?>;
     --color-success-soft: <?php echo hexToRgba($warna_success, 0.12); ?>;
     --color-warning: <?php echo $warna_warning; ?>;

@@ -78,6 +78,42 @@ class Mailer {
             . "Kode ini berlaku selama {$expiresMinutes} menit.\n\n"
             . "Jangan bagikan kode ini kepada siapa pun.";
 
+        return $this->dispatchEmail($toEmail, $subject, $htmlBody, $plainBody, $otpCode);
+    }
+
+    /**
+     * Kirim email OTP verifikasi pendaftaran akun baru.
+     *
+     * @return array{sent:bool, driver:string, error:?string}
+     */
+    public function sendRegistrationOtpEmail($toEmail, $recipientName, $otpCode, $expiresMinutes = 10) {
+        $safeName = htmlspecialchars($recipientName ?: 'Pelanggan', ENT_QUOTES, 'UTF-8');
+        $safeApp = htmlspecialchars($this->fromName ?: 'PetCare', ENT_QUOTES, 'UTF-8');
+        $safeOtp = htmlspecialchars($otpCode, ENT_QUOTES, 'UTF-8');
+        $subject = "Kode OTP Verifikasi Pendaftaran - {$this->fromName}";
+
+        $htmlBody = '<!DOCTYPE html><html lang="id"><body style="margin:0;padding:24px;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">'
+            . '<div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:28px;">'
+            . '<h2 style="margin:0 0 8px;font-size:20px;color:#0284c7;">' . $safeApp . '</h2>'
+            . '<p style="margin:0 0 16px;font-size:14px;color:#475569;">Halo <strong>' . $safeName . '</strong>,</p>'
+            . '<p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#334155;">Terima kasih telah mendaftar di ' . $safeApp . '. Masukkan kode OTP berikut untuk memverifikasi email dan mengaktifkan akun Anda:</p>'
+            . '<div style="text-align:center;margin:20px 0;padding:18px;background:#f0f9ff;border:1px dashed #0284c7;border-radius:12px;">'
+            . '<div style="font-size:32px;font-weight:800;letter-spacing:10px;color:#0369a1;font-family:\'Courier New\',monospace;">' . $safeOtp . '</div>'
+            . '<div style="margin-top:8px;font-size:12px;color:#64748b;">Berlaku selama ' . (int)$expiresMinutes . ' menit</div>'
+            . '</div>'
+            . '<p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">Jangan bagikan kode OTP ini kepada siapa pun. Jika Anda tidak merasa mendaftar, abaikan email ini.</p>'
+            . '</div></body></html>';
+
+        $plainBody = "Halo {$recipientName},\n\n"
+            . "Kode OTP verifikasi pendaftaran akun {$this->fromName} Anda adalah: {$otpCode}\n"
+            . "Kode ini berlaku selama {$expiresMinutes} menit.\n\n"
+            . "Jangan bagikan kode ini kepada siapa pun.";
+
+        return $this->dispatchEmail($toEmail, $subject, $htmlBody, $plainBody, $otpCode);
+    }
+
+    private function dispatchEmail($toEmail, $subject, $htmlBody, $plainBody, $otpCode = null) {
+
         // 1. Kirim via Resend API jika RESEND_API_KEY tersedia di .env / environment
         if ($this->resendApiKey !== '') {
             return $this->sendViaResend($toEmail, $subject, $htmlBody, $plainBody);

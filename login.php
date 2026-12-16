@@ -36,6 +36,13 @@ if ($requestedTab === 'register') {
 
 $identifier_val = '';
 $otpTargetEmail = $_SESSION['otp_reset_email'] ?? '';
+$pendingOAuth = $_SESSION['oauth_pending_signup'] ?? null;
+$pendingRegister = $_SESSION['pending_register'] ?? null;
+if ($pendingOAuth && $activeView === 'login' && !empty($_GET['oauth'])) {
+    $activeView = 'register';
+} elseif ($requestedTab === 'verify_register_otp' && !empty($pendingRegister)) {
+    $activeView = 'verify_register_otp';
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $database = new Database();
@@ -101,8 +108,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nama = sanitizeInput($_POST['nama_customer'] ?? '');
         $telepon = sanitizeInput($_POST['telepon'] ?? '');
         $password = $_POST['password'] ?? '';
+        $confirmPassword = $_POST['confirm_password'] ?? '';
         $alamat = sanitizeInput($_POST['alamat'] ?? '');
-        $email = strtolower(trim($_POST['email'] ?? ''));
+        $email = strtolower(trim($pendingOAuth['email'] ?? ($_POST['email'] ?? '')));
 
         if ($nama === '' || $telepon === '' || $password === '') {
             $error_message = 'Nama, nomor telepon, dan password wajib diisi.';
@@ -110,16 +118,151 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = 'Masukkan alamat email yang valid untuk akun Anda.';
         } elseif (strlen($password) < 6) {
             $error_message = 'Password minimal 6 karakter.';
+        } elseif ($password !== $confirmPassword) {
+            $error_message = 'Konfirmasi password tidak cocok.';
+        } else {
+            // Cek duplikasi email
+            $chkCust = $db->prepare("SELECT id_customer FROM customer WHERE LOWER(email) = :email LIMIT 1");
+            $chkCust->execute([':email' => $email]);
+            $chkUser = $db->prepare("SELECT id_user FROM users WHERE LOWER(email) = :email LIMIT 1");
+            $chkUser->execute([':email' => $email]);
+
+            if ($chkCust->fetchColumn() || $chkUser->fetchColumn()) {
+                $error_message = 'Email tersebut sudah terdaftar. Silakan masuk atau gunakan Lupa Password.';
+            } elseif ($pendingOAuth && !empty($pendingOAuth['email'])) {
+                // Email sudah terverifikasi oleh Google/Apple -> langsung buat akun
+                $newId = $customerModel->create([
+                    'nama_customer' => $nama,
+                    'telepon' => $telepon,
+                    'password' => $password,
+                    'alamat' => $alamat,
+                    'email' => $email
+                ]);
+
+                if ($newId) {
+                    if (!empty($pendingOAuth['provider']) && !empty($pendingOAuth['subject'])) {
+                        require_once 'classes/OAuthHelper.php';
+                        OAuthHelper::ensureSchema($db);
+                        $db->prepare("UPDATE customer SET oauth_provider = :p, oauth_subject = :s WHERE id_customer = :id")
+                            ->execute([
+                                ':p' => $pendingOAuth['provider'],
+                                ':s' => $pendingOAuth['subject'],
+                                ':id' => $newId
+                            ]);
+                    }
+                    unset($_SESSION['oauth_pending_signup'], $_SESSION['pending_register']);
+                    session_regenerate_id(true);
+                    unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['nama_lengkap'], $_SESSION['user_role']);
+
+                    $_SESSION['customer_id'] = $newId;
+                    $_SESSION['customer_nama'] = $nama;
+                    $_SESSION['customer_telepon'] = $telepon;
+
+                    header('Location: portal/index.php');
+                    exit();
+                } else {
+                    $error_message = 'Pendaftaran gagal. Pastikan data terisi lengkap.';
+                }
+            } else {
+                // Pendaftaran manual -> kirim kode OTP 6 digit ke email untuk verifikasi
+                $regOtp = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+                $mailer = new Mailer($db);
+                $sendResult = $mailer->sendRegistrationOtpEmail($email, $nama, $regOtp, PasswordReset::OTP_EXPIRY_MINUTES);
+
+                if ($sendResult['sent']) {
+                    $_SESSION['pending_register'] = [
+                        'nama_customer' => $nama,
+                        'telepon' => $telepon,
+                        'email' => $email,
+                        'alamat' => $alamat,
+                        'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+                        'otp_hash' => hash('sha256', $regOtp),
+                        'expires_at' => time() + (PasswordReset::OTP_EXPIRY_MINUTES * 60),
+                        'sent_at' => time(),
+                        'attempts' => 0,
+                    ];
+                    $pendingRegister = $_SESSION['pending_register'];
+                    $activeView = 'verify_register_otp';
+                    $masked = PasswordReset::maskEmail($email);
+
+                    if ($sendResult['driver'] === 'local_db') {
+                        $local_otp_code = $regOtp;
+                        $success_message = "Kode OTP verifikasi pendaftaran telah dibuat untuk {$masked} (berlaku " . PasswordReset::OTP_EXPIRY_MINUTES . ' menit).';
+                    } else {
+                        $success_message = "Kode OTP 6 digit telah dikirim ke {$masked}. Cek kotak masuk atau folder Spam Anda untuk menyelesaikan pendaftaran.";
+                    }
+                } else {
+                    $error_message = $sendResult['error'] ?: 'Gagal mengirim kode OTP verifikasi ke email Anda.';
+                }
+            }
+        }
+    } elseif ($auth_action === 'resend_register_otp') {
+        $activeView = 'verify_register_otp';
+        $pendingRegister = $_SESSION['pending_register'] ?? null;
+        if (!$pendingRegister) {
+            $activeView = 'register';
+            $error_message = 'Sesi pendaftaran tidak ditemukan. Silakan isi form pendaftaran kembali.';
+        } else {
+            $cooldown = 60 - (time() - (int)($pendingRegister['sent_at'] ?? 0));
+            if ($cooldown > 0) {
+                $error_message = "Tunggu {$cooldown} detik sebelum mengirim ulang kode OTP.";
+            } else {
+                $regOtp = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+                $mailer = new Mailer($db);
+                $sendResult = $mailer->sendRegistrationOtpEmail(
+                    $pendingRegister['email'],
+                    $pendingRegister['nama_customer'],
+                    $regOtp,
+                    PasswordReset::OTP_EXPIRY_MINUTES
+                );
+                if ($sendResult['sent']) {
+                    $_SESSION['pending_register']['otp_hash'] = hash('sha256', $regOtp);
+                    $_SESSION['pending_register']['expires_at'] = time() + (PasswordReset::OTP_EXPIRY_MINUTES * 60);
+                    $_SESSION['pending_register']['sent_at'] = time();
+                    $_SESSION['pending_register']['attempts'] = 0;
+                    $pendingRegister = $_SESSION['pending_register'];
+                    $masked = PasswordReset::maskEmail($pendingRegister['email']);
+                    if ($sendResult['driver'] === 'local_db') {
+                        $local_otp_code = $regOtp;
+                    }
+                    $success_message = "Kode OTP baru telah dikirim ulang ke {$masked}.";
+                } else {
+                    $error_message = $sendResult['error'] ?: 'Gagal mengirim ulang kode OTP.';
+                }
+            }
+        }
+    } elseif ($auth_action === 'verify_register_otp') {
+        $activeView = 'verify_register_otp';
+        $pendingRegister = $_SESSION['pending_register'] ?? null;
+        $otpInput = preg_replace('/\D+/', '', (string)($_POST['reg_otp_code'] ?? ''));
+
+        if (!$pendingRegister) {
+            $activeView = 'register';
+            $error_message = 'Sesi pendaftaran kedaluwarsa. Silakan daftar ulang.';
+        } elseif (time() > (int)$pendingRegister['expires_at']) {
+            $error_message = 'Kode OTP sudah kedaluwarsa. Silakan klik Kirim Ulang OTP.';
+        } elseif ((int)$pendingRegister['attempts'] >= PasswordReset::MAX_ATTEMPTS) {
+            $error_message = 'Terlalu banyak percobaan salah. Silakan klik Kirim Ulang OTP baru.';
+        } elseif (strlen($otpInput) !== 6 || !hash_equals($pendingRegister['otp_hash'], hash('sha256', $otpInput))) {
+            $_SESSION['pending_register']['attempts'] = (int)$pendingRegister['attempts'] + 1;
+            $pendingRegister = $_SESSION['pending_register'];
+            $remaining = max(0, PasswordReset::MAX_ATTEMPTS - (int)$pendingRegister['attempts']);
+            $error_message = $remaining > 0
+                ? "Kode OTP salah. Sisa percobaan: {$remaining} kali."
+                : 'Kode OTP terkunci karena terlalu banyak salah. Silakan klik Kirim Ulang OTP.';
         } else {
             $newId = $customerModel->create([
-                'nama_customer' => $nama,
-                'telepon' => $telepon,
-                'password' => $password,
-                'alamat' => $alamat,
-                'email' => $email
+                'nama_customer' => $pendingRegister['nama_customer'],
+                'telepon' => $pendingRegister['telepon'],
+                'password_hash' => $pendingRegister['password_hash'],
+                'alamat' => $pendingRegister['alamat'],
+                'email' => $pendingRegister['email'],
             ]);
 
             if ($newId) {
+                $nama = $pendingRegister['nama_customer'];
+                $telepon = $pendingRegister['telepon'];
+                unset($_SESSION['pending_register'], $_SESSION['oauth_pending_signup']);
                 session_regenerate_id(true);
                 unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['nama_lengkap'], $_SESSION['user_role']);
 
@@ -130,7 +273,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: portal/index.php');
                 exit();
             } else {
-                $error_message = 'Pendaftaran gagal. Pastikan data terisi lengkap.';
+                $error_message = 'Gagal menyimpan akun. Silakan coba lagi.';
             }
         }
     } elseif ($auth_action === 'request_otp' || $auth_action === 'resend_otp') {
@@ -452,7 +595,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </button>
                 </form>
             <?php else: ?>
-                <div class="auth-tabs" id="authTabsBar" role="tablist" style="<?php echo in_array($activeView, ['forgot', 'verify_otp'], true) ? 'display:none;' : ''; ?>">
+                <div class="auth-tabs" id="authTabsBar" role="tablist" style="<?php echo in_array($activeView, ['forgot', 'verify_otp', 'verify_register_otp'], true) ? 'display:none;' : ''; ?>">
                     <button type="button" id="tabLoginBtn" class="auth-tab <?php echo $activeView === 'login' ? 'active' : ''; ?>" onclick="switchAuthView('login')">
                         Masuk Akun
                     </button>
@@ -481,7 +624,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </button>
 
                     <button type="button" class="auth-link-btn" onclick="switchAuthView('forgot')">
-                        Lupa password? Reset via OTP
+                        Lupa password?
                     </button>
                 </form>
 
@@ -499,7 +642,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                value="<?php echo htmlspecialchars($_POST['recovery_identifier'] ?? ''); ?>">
                     </div>
                     <button type="submit" class="btn btn-primary btn-full">
-                        <i class="bi bi-send"></i> Kirim Kode OTP
+                        <i class="bi bi-arrow-right-circle"></i> Lanjutkan
                     </button>
                     <button type="button" class="auth-link-btn" onclick="switchAuthView('login')">
                         &larr; Kembali ke Masuk Akun
@@ -556,36 +699,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <!-- Form Registrasi Pelanggan Baru -->
                 <form method="POST" id="formRegister" class="login-form" style="<?php echo $activeView === 'register' ? '' : 'display:none;'; ?>">
                     <input type="hidden" name="auth_action" value="register">
+                    <?php if ($pendingOAuth): ?>
+                        <div class="otp-target-badge">
+                            <strong>Akun <?php echo htmlspecialchars(ucfirst($pendingOAuth['provider'])); ?> belum terdaftar</strong><br>
+                            Email <strong><?php echo htmlspecialchars($pendingOAuth['email']); ?></strong> terverifikasi. Lengkapi nomor WhatsApp, password, dan alamat untuk menyelesaikan pendaftaran.
+                        </div>
+                    <?php endif; ?>
                     <div class="form-group">
                         <label for="reg_nama">Nama Lengkap</label>
                         <input type="text" id="reg_nama" name="nama_customer" required placeholder="Nama pemilik anabul"
-                               value="<?php echo htmlspecialchars($_POST['nama_customer'] ?? ''); ?>">
+                               value="<?php echo htmlspecialchars($_POST['nama_customer'] ?? ($pendingOAuth['name'] ?? ($pendingRegister['nama_customer'] ?? ''))); ?>">
                     </div>
                     <div class="form-group">
                         <label for="reg_telepon">Nomor Telepon / WhatsApp</label>
                         <input type="text" id="reg_telepon" name="telepon" required autocomplete="tel" placeholder="08xxxxxxxxxx"
-                               value="<?php echo htmlspecialchars($_POST['telepon'] ?? ''); ?>">
+                               value="<?php echo htmlspecialchars($_POST['telepon'] ?? ($pendingRegister['telepon'] ?? '')); ?>">
                     </div>
                     <div class="form-group">
-                        <label for="reg_email">Email (untuk login &amp; OTP reset password)</label>
+                        <label for="reg_email">Email (untuk verifikasi OTP &amp; pemulihan akun)</label>
                         <input type="email" id="reg_email" name="email" required autocomplete="email" placeholder="nama@email.com"
-                               value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>">
+                               <?php echo !empty($pendingOAuth['email']) ? 'readonly style="background:#f1f5f9;color:#475569;"' : ''; ?>
+                               value="<?php echo htmlspecialchars($_POST['email'] ?? ($pendingOAuth['email'] ?? ($pendingRegister['email'] ?? ''))); ?>">
                     </div>
                     <div class="form-group">
                         <label for="reg_password">Password</label>
                         <input type="password" id="reg_password" name="password" minlength="6" required autocomplete="new-password" placeholder="Minimal 6 karakter">
                     </div>
                     <div class="form-group">
+                        <label for="reg_confirm_password">Konfirmasi Password</label>
+                        <input type="password" id="reg_confirm_password" name="confirm_password" minlength="6" required autocomplete="new-password" placeholder="Ulangi password Anda">
+                    </div>
+                    <div class="form-group">
                         <label for="reg_alamat">Alamat Domisili</label>
-                        <textarea id="reg_alamat" name="alamat" rows="2" placeholder="Alamat rumah..."><?php echo htmlspecialchars($_POST['alamat'] ?? ''); ?></textarea>
+                        <textarea id="reg_alamat" name="alamat" rows="2" placeholder="Alamat rumah..."><?php echo htmlspecialchars($_POST['alamat'] ?? ($pendingRegister['alamat'] ?? '')); ?></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary btn-full">
-                        <i class="bi bi-person-plus"></i> Daftar Akun Pelanggan
+                        <i class="bi bi-person-plus"></i> Daftar
                     </button>
                 </form>
 
+                <!-- Step 2 Pendaftaran: Verifikasi OTP Email -->
+                <div id="panelVerifyRegisterOtp" style="<?php echo $activeView === 'verify_register_otp' ? '' : 'display:none;'; ?>">
+                    <div class="otp-target-badge">
+                        <strong>Verifikasi Email Pendaftaran</strong><br>
+                        Masukkan kode <strong>OTP 6 digit</strong> yang dikirim ke <strong><?php echo htmlspecialchars(PasswordReset::maskEmail($pendingRegister['email'] ?? '-')); ?></strong> untuk mengaktifkan akun Anda.
+                    </div>
+                    <form method="POST" class="login-form">
+                        <input type="hidden" name="auth_action" value="verify_register_otp">
+                        <div class="form-group">
+                            <label for="reg_otp_code">Kode OTP (6 Digit)</label>
+                            <input type="text" id="reg_otp_code" name="reg_otp_code" class="otp-input"
+                                   inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required
+                                   autocomplete="one-time-code" placeholder="000000">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <i class="bi bi-shield-check"></i> Verifikasi OTP &amp; Aktifkan Akun
+                        </button>
+                    </form>
+                    <div class="otp-actions-row">
+                        <form method="POST" style="margin: 0;">
+                            <input type="hidden" name="auth_action" value="resend_register_otp">
+                            <button type="submit" class="auth-link-btn" style="margin: 0;">
+                                <i class="bi bi-arrow-clockwise"></i> Kirim Ulang OTP
+                            </button>
+                        </form>
+                        <button type="button" class="auth-link-btn" style="margin: 0; color: #64748b;" onclick="switchAuthView('register')">
+                            &larr; Ubah Data Pendaftaran
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Login / Daftar Cepat dengan Google atau Apple -->
-                <div id="socialAuthBlock" style="<?php echo in_array($activeView, ['forgot', 'verify_otp'], true) ? 'display:none;' : ''; ?>">
+                <div id="socialAuthBlock" style="<?php echo in_array($activeView, ['forgot', 'verify_otp', 'verify_register_otp'], true) ? 'display:none;' : ''; ?>">
                     <div class="social-divider"><span>atau lanjutkan dengan</span></div>
                     <div class="social-auth-grid">
                         <a href="oauth_login.php?provider=google" class="social-btn social-btn-google">
@@ -624,6 +809,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             var formRegister = document.getElementById('formRegister');
             var formForgot = document.getElementById('formForgot');
             var panelVerify = document.getElementById('panelVerifyOtp');
+            var panelVerifyReg = document.getElementById('panelVerifyRegisterOtp');
             var btnLogin = document.getElementById('tabLoginBtn');
             var btnRegister = document.getElementById('tabRegisterBtn');
 
@@ -631,6 +817,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (formRegister) formRegister.style.display = (view === 'register') ? 'block' : 'none';
             if (formForgot) formForgot.style.display = (view === 'forgot') ? 'block' : 'none';
             if (panelVerify) panelVerify.style.display = (view === 'verify_otp') ? 'block' : 'none';
+            if (panelVerifyReg) panelVerifyReg.style.display = (view === 'verify_register_otp') ? 'block' : 'none';
             if (tabsBar) tabsBar.style.display = (view === 'login' || view === 'register') ? 'grid' : 'none';
             if (socialBlock) socialBlock.style.display = (view === 'login' || view === 'register') ? 'block' : 'none';
 

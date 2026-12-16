@@ -178,16 +178,6 @@ $user_role = $_SESSION['user_role'] ?? 'guest';
         <?php endif; ?>
 
         <li class="nav-item" style="margin-top: 18px; border-top: 1px dashed var(--border-subtle); padding-top: 12px;">
-            <a href="portal/index.php" target="_blank" class="nav-link" title="Buka Portal Pelanggan" style="color: var(--color-primary); background: var(--color-primary-soft);">
-                <div class="nav-link-content">
-                    <i class="bi bi-globe2" style="color: var(--color-primary);"></i>
-                    <span class="nav-text" style="font-weight: 600;">Portal Pelanggan</span>
-                </div>
-                <i class="bi bi-arrow-up-right" style="font-size: 12px; width: auto;"></i>
-            </a>
-        </li>
-
-        <li class="nav-item">
             <a href="logout.php" class="nav-link" title="Logout Keluar" style="color: var(--color-danger);">
                 <div class="nav-link-content">
                     <i class="bi bi-box-arrow-right" style="color: var(--color-danger);"></i>
