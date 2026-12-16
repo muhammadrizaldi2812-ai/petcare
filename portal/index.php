@@ -4,126 +4,36 @@ require_once dirname(__DIR__) . '/models/Customer.php';
 require_once dirname(__DIR__) . '/models/Hewan.php';
 require_once dirname(__DIR__) . '/models/Inap.php';
 
+// Handle Portal Logout
+if (isset($_GET['action']) && $_GET['action'] === 'logout') {
+    unset($_SESSION['customer_id'], $_SESSION['customer_nama'], $_SESSION['customer_telepon']);
+    header('Location: ../login.php');
+    exit();
+}
+
+// Alihkan tautan reset password lama ke halaman login terpadu
+if (!empty($_GET['reset'])) {
+    header('Location: ../login.php?reset=' . urlencode($_GET['reset']));
+    exit();
+}
+
+// Wajib login melalui halaman login terpadu (otomatis mendeteksi staf / pelanggan)
+if (!isCustomerLoggedIn()) {
+    $query = (($_GET['tab'] ?? '') === 'register') ? '?tab=register' : '';
+    header('Location: ../login.php' . $query);
+    exit();
+}
+
 $database = new Database();
 $db = $database->getConnection();
 $customerModel = new Customer($db);
 $hewanModel = new Hewan($db);
 $inapModel = new Inap($db);
 
-$error_message = '';
-$success_message = '';
-$resetToken = $_GET['reset'] ?? '';
-
-// Upgrade database portal yang sudah terpasang sebelum fitur reset password.
-try {
-    $db->exec("ALTER TABLE customer ADD COLUMN email VARCHAR(150) NULL");
-} catch (PDOException $e) {
-    if (strpos(strtolower($e->getMessage()), 'duplicate column') === false) throw $e;
-}
-$db->exec("CREATE TABLE IF NOT EXISTS customer_password_resets (
-    id_reset INT AUTO_INCREMENT PRIMARY KEY,
-    id_customer INT NOT NULL,
-    token_hash CHAR(64) NOT NULL UNIQUE,
-    expires_at DATETIME NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_customer) REFERENCES customer(id_customer) ON DELETE CASCADE,
-    INDEX idx_customer_reset_expiry (expires_at)
-) ENGINE=InnoDB");
-
-// Handle Portal Logout
-if (isset($_GET['action']) && $_GET['action'] === 'logout') {
-    unset($_SESSION['customer_id']);
-    unset($_SESSION['customer_nama']);
-    unset($_SESSION['customer_telepon']);
-    header('Location: index.php');
-    exit();
-}
-
-// Handle Login / Register
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $auth_action = $_POST['auth_action'] ?? 'login';
-
-    if ($auth_action === 'login') {
-        $telepon = sanitizeInput($_POST['telepon']);
-        $password = $_POST['password'];
-
-        $user = $customerModel->loginPortal($telepon, $password);
-        if ($user) {
-            session_regenerate_id(true);
-            $_SESSION['customer_id'] = $user['id_customer'];
-            $_SESSION['customer_nama'] = $user['nama_customer'];
-            $_SESSION['customer_telepon'] = $user['telepon'];
-            header('Location: index.php');
-            exit();
-        } else {
-            $error_message = 'Nomor telepon atau password salah!';
-        }
-    } elseif ($auth_action === 'register') {
-        $nama = sanitizeInput($_POST['nama_customer']);
-        $telepon = sanitizeInput($_POST['telepon']);
-        $password = $_POST['password'];
-        $alamat = sanitizeInput($_POST['alamat'] ?? '');
-        $email = strtolower(trim($_POST['email'] ?? ''));
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $error_message = 'Masukkan alamat email yang valid untuk akun Anda.';
-        } else {
-
-        $newId = $customerModel->create([
-            'nama_customer' => $nama,
-            'telepon' => $telepon,
-            'password' => $password,
-            'alamat' => $alamat,
-            'email' => $email
-        ]);
-
-        if ($newId) {
-            session_regenerate_id(true);
-            $_SESSION['customer_id'] = $newId;
-            $_SESSION['customer_nama'] = $nama;
-            $_SESSION['customer_telepon'] = $telepon;
-            header('Location: index.php');
-            exit();
-        } else {
-            $error_message = 'Pendaftaran gagal. Pastikan data terisi lengkap.';
-        }
-        }
-    } elseif ($auth_action === 'forgot_password') {
-        $email = trim($_POST['email'] ?? '');
-        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $token = bin2hex(random_bytes(32));
-            if ($customerModel->createPasswordReset($email, hash('sha256', $token))) {
-                $link = rtrim(BASE_URL, '/') . '/portal/index.php?reset=' . urlencode($token);
-                $subject = 'Reset password akun PetCare';
-                $body = "Halo,\n\nGunakan tautan berikut untuk membuat password baru (berlaku 1 jam):\n$link\n\nJika Anda tidak meminta reset, abaikan email ini.";
-                $headers = "From: " . (getenv('PETCARE_FROM_EMAIL') ?: 'noreply@petcare.local') . "\r\n" . "Content-Type: text/plain; charset=UTF-8";
-                @mail($email, $subject, $body, $headers);
-            }
-        }
-        $success_message = 'Jika email terdaftar, tautan reset password akan dikirim.';
-    } elseif ($auth_action === 'reset_password') {
-        $token = $_POST['token'] ?? '';
-        $password = $_POST['password'] ?? '';
-        if (strlen($password) < 8) {
-            $error_message = 'Password baru minimal 8 karakter.';
-        } elseif ($customerModel->resetPassword(hash('sha256', $token), $password)) {
-            $resetToken = '';
-            $success_message = 'Password berhasil diubah. Silakan masuk dengan password baru.';
-        } else {
-            $error_message = 'Tautan reset tidak valid atau sudah kedaluwarsa.';
-        }
-    }
-}
-
-$is_logged_in = isCustomerLoggedIn();
-$customer_id = $_SESSION['customer_id'] ?? null;
-$my_pets = [];
-$active_stays = [];
-
-if ($is_logged_in) {
-    Hewan::ensureSchema($db);
-    $my_pets = $customerModel->getPets($customer_id);
-    $active_stays = $inapModel->getCustomerBookings($customer_id);
-}
+$customer_id = $_SESSION['customer_id'];
+Hewan::ensureSchema($db);
+$my_pets = $customerModel->getPets($customer_id);
+$active_stays = $inapModel->getCustomerBookings($customer_id);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -253,123 +163,19 @@ if ($is_logged_in) {
             <span aria-hidden="true" style="display:inline-flex;align-items:center;"><svg style="width:19px;height:19px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"></circle><circle cx="18" cy="8" r="2"></circle><circle cx="20" cy="16" r="2"></circle><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path></svg></span> <?php echo APP_NAME; ?>
         </a>
         <div class="portal-menu">
-            <?php if ($is_logged_in): ?>
-                <a href="index.php" class="portal-link active">Beranda</a>
-                <a href="my_pets.php" class="portal-link">Anabul Saya</a>
-                <a href="track.php" class="portal-link">Live Tracking</a>
-                <a href="booking.php" class="portal-link">Booking Online</a>
-                <a href="pembayaran.php" class="portal-link">Pembayaran</a>
-                <a href="riwayat.php" class="portal-link">Riwayat Struk</a>
-                <a href="profil.php" class="portal-link">Profil</a>
-                <a href="index.php?action=logout" class="portal-link" style="color: #ef4444;">Keluar</a>
-            <?php else: ?>
-                <a href="../index.php" class="portal-link">Beranda</a>
-                <a href="../login.php" class="portal-btn" style="padding: 8px 16px; font-size: 0.88rem;">Masuk POS</a>
-            <?php endif; ?>
+            <a href="index.php" class="portal-link active">Beranda</a>
+            <a href="my_pets.php" class="portal-link">Anabul Saya</a>
+            <a href="track.php" class="portal-link">Live Tracking</a>
+            <a href="booking.php" class="portal-link">Booking Online</a>
+            <a href="pembayaran.php" class="portal-link">Pembayaran</a>
+            <a href="riwayat.php" class="portal-link">Riwayat Struk</a>
+            <a href="profil.php" class="portal-link">Profil</a>
+            <a href="index.php?action=logout" class="portal-link" style="color: #ef4444;">Keluar</a>
         </div>
     </nav>
 
     <div class="portal-container">
-        <?php if (!$is_logged_in): ?>
-            <!-- Form Login / Registrasi Pelanggan -->
-            <div class="portal-card portal-auth-card">
-                <div style="text-align: center; margin-bottom: 24px;">
-                    <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, var(--portal-primary), var(--portal-primary-dark)); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.45); margin-bottom: 12px;" aria-hidden="true"><svg style="width:26px;height:26px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"></circle><circle cx="18" cy="8" r="2"></circle><circle cx="20" cy="16" r="2"></circle><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path></svg></div>
-                    <h2 style="margin: 0; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.025em; color: var(--portal-ink);">Portal Mandiri Pelanggan</h2>
-                    <p style="color: var(--portal-muted); font-size: 0.92rem; margin: 6px 0 0;">
-                        Masuk untuk mendaftarkan profil anabul dan reservasi kamar hotel.
-                    </p>
-                </div>
-
-                <?php if ($error_message): ?>
-                    <div class="portal-alert portal-alert-error">
-                        <?php echo $error_message; ?>
-                    </div>
-                <?php endif; ?>
-                <?php if ($success_message): ?>
-                    <div class="portal-alert portal-alert-success"><?php echo htmlspecialchars($success_message); ?></div>
-                <?php endif; ?>
-
-                <?php if ($resetToken !== ''): ?>
-                    <h3 style="margin-top: 0;">Buat Password Baru</h3>
-                    <form method="POST">
-                        <input type="hidden" name="auth_action" value="reset_password">
-                        <input type="hidden" name="token" value="<?php echo htmlspecialchars($resetToken, ENT_QUOTES, 'UTF-8'); ?>">
-                        <div class="portal-form-group">
-                            <label class="portal-label">Password baru (minimal 8 karakter)</label>
-                            <input type="password" name="password" minlength="8" required>
-                        </div>
-                        <button type="submit" class="portal-btn" style="width: 100%; padding: 12px;">Simpan Password Baru</button>
-                    </form>
-                <?php else: ?>
-
-                <!-- Tab Login / Daftar -->
-                <div class="portal-tabs">
-                    <button type="button" id="tabLoginBtn" class="portal-tab active" onclick="switchAuthTab('login')">
-                        Masuk Akun
-                    </button>
-                    <button type="button" id="tabRegisterBtn" class="portal-tab" onclick="switchAuthTab('register')">
-                        Daftar Baru
-                    </button>
-                </div>
-
-                <!-- Form Login -->
-                <form method="POST" id="formLogin">
-                    <input type="hidden" name="auth_action" value="login">
-                    <div class="portal-form-group">
-                        <label class="portal-label">Nomor Telepon / WhatsApp</label>
-                        <input type="text" name="telepon" required autocomplete="tel" placeholder="Contoh: 0812xxxxxxxx">
-                    </div>
-                    <div class="portal-form-group" style="margin-bottom: 20px;">
-                        <label class="portal-label">Password</label>
-                        <input type="password" name="password" required autocomplete="current-password" placeholder="Masukkan password Anda">
-                    </div>
-                    <button type="submit" class="portal-btn" style="width: 100%; padding: 12px; font-size: 0.96rem;">
-                        Masuk ke Akun Saya
-                    </button>
-
-                    <button type="button" onclick="document.getElementById('forgotForm').style.display='block'" style="display:block;margin:14px auto 0;background:none;border:0;color:var(--portal-primary);font-weight:600;cursor:pointer;font-family:inherit;">Lupa password?</button>
-                </form>
-                <form method="POST" id="forgotForm" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--portal-border);">
-                    <input type="hidden" name="auth_action" value="forgot_password">
-                    <div class="portal-form-group">
-                        <label class="portal-label">Email yang terdaftar</label>
-                        <input type="email" name="email" required placeholder="nama@email.com">
-                    </div>
-                    <button type="submit" class="portal-btn" style="width:100%;padding:11px;">Kirim Tautan Reset</button>
-                </form>
-
-                <!-- Form Register -->
-                <form method="POST" id="formRegister" style="display: none;">
-                    <input type="hidden" name="auth_action" value="register">
-                    <div class="portal-form-group">
-                        <label class="portal-label">Nama Lengkap Anda</label>
-                        <input type="text" name="nama_customer" required placeholder="Nama pemilik">
-                    </div>
-                    <div class="portal-form-group">
-                        <label class="portal-label">Nomor Telepon / WhatsApp</label>
-                        <input type="text" name="telepon" required placeholder="08xxxxxxxxxx">
-                    </div>
-                    <div class="portal-form-group">
-                        <label class="portal-label">Email (untuk pemulihan akun)</label>
-                        <input type="email" name="email" required placeholder="nama@email.com">
-                    </div>
-                    <div class="portal-form-group">
-                        <label class="portal-label">Password</label>
-                        <input type="password" name="password" required placeholder="Minimal 6 karakter">
-                    </div>
-                    <div class="portal-form-group" style="margin-bottom: 20px;">
-                        <label class="portal-label">Alamat Domisili</label>
-                        <textarea name="alamat" rows="2" placeholder="Alamat rumah..."></textarea>
-                    </div>
-                    <button type="submit" class="portal-btn" style="width: 100%; padding: 12px; font-size: 0.96rem;">
-                        Daftar Akun Baru
-                    </button>
-                </form>
-                <?php endif; ?>
-            </div>
-        <?php else: ?>
-            <!-- Dashboard Pelanggan Setelah Login -->
+        <!-- Dashboard Pelanggan Setelah Login -->
             <div class="portal-card portal-hero-banner">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px;">
                     <div>
@@ -551,28 +357,9 @@ if ($is_logged_in) {
                 </div>
                 <?php endif; ?>
             </div>
-        <?php endif; ?>
     </div>
 
     <script>
-        function switchAuthTab(type) {
-            const loginForm = document.getElementById('formLogin');
-            const regForm = document.getElementById('formRegister');
-            const tabLogin = document.getElementById('tabLoginBtn');
-            const tabReg = document.getElementById('tabRegisterBtn');
-
-            if (type === 'login') {
-                loginForm.style.display = 'block';
-                regForm.style.display = 'none';
-                tabLogin.className = 'portal-tab active';
-                tabReg.className = 'portal-tab';
-            } else {
-                loginForm.style.display = 'none';
-                regForm.style.display = 'block';
-                tabReg.className = 'portal-tab active';
-                tabLogin.className = 'portal-tab';
-            }
-        }
         function updateLiveCountdowns() {
             document.querySelectorAll('[data-live-checkout]').forEach(function (el) {
                 const target = new Date(el.getAttribute('data-live-checkout')).getTime();

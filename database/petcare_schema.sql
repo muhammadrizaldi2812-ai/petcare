@@ -1,6 +1,3 @@
-CREATE DATABASE IF NOT EXISTS petcare_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE petcare_db;
-
 -- 1. Pengguna Internal (RBAC)
 CREATE TABLE IF NOT EXISTS users (
     id_user INT AUTO_INCREMENT PRIMARY KEY,
@@ -32,6 +29,30 @@ CREATE TABLE IF NOT EXISTS customer_password_resets (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_customer) REFERENCES customer(id_customer) ON DELETE CASCADE,
     INDEX idx_customer_reset_expiry (expires_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS password_reset_otps (
+    id_otp INT AUTO_INCREMENT PRIMARY KEY,
+    account_type ENUM('user', 'customer') NOT NULL,
+    account_id INT NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    otp_hash CHAR(64) NOT NULL,
+    attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_otp_lookup (account_type, account_id, expires_at),
+    INDEX idx_otp_email (email, expires_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS email_outbox (
+    id_outbox INT AUTO_INCREMENT PRIMARY KEY,
+    to_email VARCHAR(150) NOT NULL,
+    subject VARCHAR(200) NOT NULL,
+    otp_code VARCHAR(10) NULL,
+    body TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_outbox_email (to_email, created_at)
 ) ENGINE=InnoDB;
 
 -- 3. Entitas Hewan Peliharaan (Child of Customer)

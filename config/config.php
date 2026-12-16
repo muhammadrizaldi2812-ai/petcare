@@ -1,4 +1,22 @@
 <?php
+// Muat file .env di root project (standar aplikasi web modern, tidak di-commit ke git)
+$envFile = dirname(__DIR__) . '/.env';
+if (is_file($envFile) && is_readable($envFile)) {
+    foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) {
+            continue;
+        }
+        list($envKey, $envVal) = explode('=', $line, 2);
+        $envKey = trim($envKey);
+        $envVal = trim($envVal, " \t\n\r\0\x0B\"'");
+        if ($envKey !== '' && getenv($envKey) === false) {
+            putenv("{$envKey}={$envVal}");
+            $_ENV[$envKey] = $envVal;
+        }
+    }
+}
+
 // Konfigurasi umum aplikasi PetCare (mendukung lokal Laragon & deploy cloud/Docker/Railway)
 $isHttpsRequest = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
     || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https')
@@ -90,7 +108,7 @@ function isCustomerLoggedIn() {
 
 function requireCustomerLogin() {
     if (!isCustomerLoggedIn()) {
-        header('Location: ' . BASE_URL . 'portal/index.php');
+        header('Location: ' . BASE_URL . 'login.php');
         exit();
     }
 }

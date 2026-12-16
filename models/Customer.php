@@ -155,14 +155,20 @@ class Customer {
         return $stmt->execute();
     }
 
-    public function loginPortal($telepon, $password) {
-        $query = "SELECT * FROM " . $this->table_name . " WHERE telepon = :telepon AND is_active = 1 LIMIT 1";
+    public function loginPortal($identifier, $password) {
+        $identifier = trim((string)$identifier);
+        if ($identifier === '') {
+            return false;
+        }
+        $query = "SELECT * FROM " . $this->table_name . "
+                  WHERE (telepon = :identifier OR LOWER(email) = LOWER(:identifier_email))
+                    AND is_active = 1";
         $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':telepon', $telepon);
+        $stmt->bindParam(':identifier', $identifier);
+        $stmt->bindParam(':identifier_email', $identifier);
         $stmt->execute();
 
-        if ($stmt->rowCount() > 0) {
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             if (!empty($row['password']) && password_verify($password, $row['password'])) {
                 return $row;
             }

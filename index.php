@@ -1,9 +1,13 @@
 <?php
 require_once 'config/config.php';
 
-// Redirect ke dashboard jika staf sudah login
+// Redirect otomatis jika sudah login (staf atau pelanggan)
 if (isLoggedIn()) {
     header('Location: dashboard.php');
+    exit();
+}
+if (isCustomerLoggedIn()) {
+    header('Location: portal/index.php');
     exit();
 }
 ?>
@@ -12,7 +16,7 @@ if (isLoggedIn()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars(APP_NAME); ?> - Solusi Terpadu Pet Shop, Salon &amp; Hotel</title>
+    <title>PetCare - Layanan Pet Shop, Perawatan &amp; Pet Hotel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -995,18 +999,18 @@ if (isLoggedIn()) {
                         <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path>
                     </svg>
                 </span>
-                <span><?php echo htmlspecialchars(APP_NAME); ?></span>
+                <span>PetCare</span>
             </a>
 
             <div class="lp-nav-links">
                 <a href="#kamar-hotel">Pet Hotel</a>
-                <a href="#fitur-utama">Fitur Utama</a>
-                <a href="portal/index.php">Portal Pelanggan</a>
+                <a href="#fitur-utama">Layanan Digital</a>
+                <a href="login.php?tab=register">Daftar Akun</a>
             </div>
 
             <div class="lp-nav-actions">
-                <a href="portal/index.php" class="lp-btn lp-btn-ghost">Portal</a>
-                <a href="login.php" class="lp-btn lp-btn-primary">Masuk POS</a>
+                <a href="login.php?tab=register" class="lp-btn lp-btn-ghost">Daftar</a>
+                <a href="login.php" class="lp-btn lp-btn-primary">Masuk</a>
             </div>
         </div>
     </nav>
@@ -1018,15 +1022,15 @@ if (isLoggedIn()) {
                 <div class="lp-hero-content">
                     <div class="lp-pill">
                         <span class="lp-pill-dot"></span>
-                        <span>Platform Terpadu Pet Shop, Repack &amp; Pet Hotel</span>
+                        <span>Layanan Pet Shop, Perawatan &amp; Pet Hotel Digital</span>
                     </div>
 
                     <h1>
-                        Kelola <span class="lp-gradient-text">Pet Shop &amp; Pet Hotel</span> Lebih Cepat, Rapi, dan Otomatis
+                        Perawatan &amp; Pet Hotel <span class="lp-gradient-text">Lebih Mudah, Nyaman,</span> dan Terdigitalisasi
                     </h1>
 
                     <p class="lp-hero-sub">
-                        Satu sistem operasional untuk kasir POS ritel pakan, pemecahan karung (<em>repack</em>) dengan pencatatan susut gram, serta reservasi kamar inap yang nyaman untuk anabul kesayangan.
+                        Satu aplikasi digital untuk kebutuhan belanja pakan anabul, pemesanan kamar Pet Hotel transparan, hingga pemantauan kondisi anabul secara real-time langsung dari perangkat Anda.
                     </p>
 
                     <div class="lp-pet-chips">
@@ -1039,19 +1043,20 @@ if (isLoggedIn()) {
                     <div class="lp-hero-cta">
                         <a href="login.php" class="lp-btn lp-btn-primary lp-btn-lg">
                             <svg class="lp-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                <circle cx="8" cy="21" r="1"></circle>
-                                <circle cx="19" cy="21" r="1"></circle>
-                                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                                <polyline points="10 17 15 12 10 7"></polyline>
+                                <line x1="15" x2="3" y1="12" y2="12"></line>
                             </svg>
-                            Masuk ke Sistem Kasir &amp; Staf (POS)
+                            Masuk ke Akun
                         </a>
-                        <a href="portal/index.php" class="lp-btn lp-btn-secondary lp-btn-lg">
+                        <a href="login.php?tab=register" class="lp-btn lp-btn-secondary lp-btn-lg">
                             <svg class="lp-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
-                                <path d="M2 12h20"></path>
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <line x1="19" x2="19" y1="8" y2="14"></line>
+                                <line x1="22" x2="16" y1="11" y2="11"></line>
                             </svg>
-                            Buka Portal Mandiri Pelanggan
+                            Daftar Sekarang
                         </a>
                     </div>
                 </div>
@@ -1086,20 +1091,20 @@ if (isLoggedIn()) {
 
             <div class="lp-stats">
                 <div class="lp-stat-card">
-                    <div class="lp-stat-value">4 Tipe Kamar</div>
-                    <div class="lp-stat-label">Small, Medium, Large hingga VIP AC</div>
+                    <div class="lp-stat-value">4 Pilihan Kamar</div>
+                    <div class="lp-stat-label">Small, Medium, Large hingga VIP ber-AC</div>
                 </div>
                 <div class="lp-stat-card">
-                    <div class="lp-stat-value">POS + Repack</div>
-                    <div class="lp-stat-label">Pecah karung &amp; susut gram otomatis</div>
+                    <div class="lp-stat-value">Booking Online</div>
+                    <div class="lp-stat-label">Pesan kamar &amp; layanan cepat tanpa antre</div>
                 </div>
                 <div class="lp-stat-card">
-                    <div class="lp-stat-value">Auto Overstay</div>
-                    <div class="lp-stat-label">Kalkulasi denda keterlambatan per jam</div>
+                    <div class="lp-stat-value">Live Tracking</div>
+                    <div class="lp-stat-label">Pantau status inap &amp; jadwal jemput real-time</div>
                 </div>
                 <div class="lp-stat-card">
-                    <div class="lp-stat-value">Portal Mandiri</div>
-                    <div class="lp-stat-label">Profil anabul &amp; reservasi online</div>
+                    <div class="lp-stat-value">Struk Digital</div>
+                    <div class="lp-stat-label">Pembayaran praktis dengan riwayat tersimpan</div>
                 </div>
             </div>
         </div>
@@ -1211,9 +1216,9 @@ if (isLoggedIn()) {
     <section class="lp-section lp-bento-section" id="fitur-utama">
         <div class="lp-container">
             <div class="lp-section-header">
-                <span class="lp-eyebrow">Fitur Unggulan</span>
-                <h2>Dirancang untuk Operasional Harian Tanpa Ribet</h2>
-                <p>Semua proses penting pet shop dan pet hotel terhubung dalam satu alur kerja yang akurat.</p>
+                <span class="lp-eyebrow">Layanan Digital</span>
+                <h2>Pengalaman Merawat Anabul yang Lebih Praktis &amp; Transparan</h2>
+                <p>Semua kebutuhan anabul kesayangan—dari belanja pakan hingga penginapan nyaman—kini terhubung dalam satu platform digital.</p>
             </div>
 
             <div class="lp-bento-grid">
@@ -1225,14 +1230,14 @@ if (isLoggedIn()) {
                             <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
                         </svg>
                     </div>
-                    <h3>Kasir POS Hibrida &amp; Repack Pakan</h3>
+                    <h3>Belanja Pakan &amp; Kebutuhan Anabul</h3>
                     <p>
-                        Transaksi penjualan ritel terintegrasi langsung dengan fitur pemecahan karung pakan besar ke kemasan eceran, lengkap dengan pencatatan susut gram otomatis agar stok selalu akurat.
+                        Tersedia pilihan pakan kemasan utuh maupun porsi eceran higienis sesuai kebutuhan harian anabul Anda, lengkap dengan pencatatan struk digital yang rapi.
                     </p>
                     <div class="lp-bento-tags">
-                        <span class="lp-tag">Kasir Cepat</span>
-                        <span class="lp-tag">Pecah Karung (Repack)</span>
-                        <span class="lp-tag">Susut Gram Otomatis</span>
+                        <span class="lp-tag">Pakan Berkualitas</span>
+                        <span class="lp-tag">Kemasan Higienis</span>
+                        <span class="lp-tag">Struk Digital</span>
                     </div>
                 </div>
 
@@ -1244,13 +1249,13 @@ if (isLoggedIn()) {
                             <path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"></path>
                         </svg>
                     </div>
-                    <h3>Pet Hotel &amp; Denda Overstay</h3>
+                    <h3>Pet Hotel &amp; Reservasi Online</h3>
                     <p>
-                        Reservasi kamar inap berbagai ukuran (Small hingga VIP), opsi pakan harian, serta perhitungan denda keterlambatan penjemputan otomatis per jam.
+                        Pilih tipe kamar dari Small hingga VIP ber-AC, atur preferensi pakan bawa sendiri atau disediakan, dan lakukan reservasi kapan saja dengan tarif transparan.
                     </p>
                     <div class="lp-bento-tags">
-                        <span class="lp-tag">Check-in / Check-out</span>
-                        <span class="lp-tag">Kalkulasi Overstay</span>
+                        <span class="lp-tag">Booking Cepat</span>
+                        <span class="lp-tag">Pilihan Pakan Fleksibel</span>
                     </div>
                 </div>
 
@@ -1261,13 +1266,13 @@ if (isLoggedIn()) {
                             <path d="M12 18h.01"></path>
                         </svg>
                     </div>
-                    <h3>Portal Mandiri Pelanggan</h3>
+                    <h3>Profil Anabul &amp; Live Tracking</h3>
                     <p>
-                        Pelanggan dapat mendaftarkan profil anabul, memantau status reservasi kamar, hingga melihat riwayat transaksi secara mandiri dari perangkat mereka.
+                        Simpan data kesehatan, catatan alergi, dan kebiasaan anabul dalam satu akun, serta pantau status penitipan dan jadwal penjemputan secara real-time.
                     </p>
                     <div class="lp-bento-tags">
                         <span class="lp-tag">Profil Anabul</span>
-                        <span class="lp-tag">Riwayat Transaksi</span>
+                        <span class="lp-tag">Pantau Real-Time</span>
                     </div>
                 </div>
 
@@ -1278,13 +1283,13 @@ if (isLoggedIn()) {
                             <path d="m9 12 2 2 4-4"></path>
                         </svg>
                     </div>
-                    <h3>Transaksi ACID &amp; Kontrol Stok</h3>
+                    <h3>Pembayaran Online &amp; Riwayat Tersimpan</h3>
                     <p>
-                        Dibangun dengan arsitektur PHP modern yang memisahkan logika bisnis dan menjamin integritas data stok serta transaksi harian tetap konsisten.
+                        Nikmati kemudahan pembayaran digital yang aman dan transparan dengan bukti transaksi serta riwayat perawatan yang selalu bisa diakses kembali kapan pun dibutuhkan.
                     </p>
                     <div class="lp-bento-tags">
-                        <span class="lp-tag">ACID Transactions</span>
-                        <span class="lp-tag">Audit Stok</span>
+                        <span class="lp-tag">Bayar Praktis</span>
+                        <span class="lp-tag">Riwayat Transaksi</span>
                     </div>
                 </div>
             </div>
@@ -1313,11 +1318,11 @@ if (isLoggedIn()) {
                     <img src="assets/img/pet-vip-suite.jpg" alt="Kucing Persia dan Kelinci">
                     <img src="assets/img/pet-dog-large.jpg" alt="Anjing Golden Retriever">
                 </div>
-                <h2>Siap Mulai Menggunakan <?php echo htmlspecialchars(APP_NAME); ?>?</h2>
-                <p>Masuk ke dashboard kasir &amp; staf untuk mengelola operasional, atau buka portal pelanggan untuk melakukan reservasi kamar anabul kesayangan Anda.</p>
+                <h2>Siap Berikan Perawatan Terbaik untuk Anabul Anda?</h2>
+                <p>Masuk ke akun Anda untuk mulai memesan kamar Pet Hotel, memantau kondisi anabul secara real-time, atau daftar akun baru dalam hitungan detik.</p>
                 <div class="lp-cta-actions">
-                    <a href="login.php" class="lp-btn lp-btn-white lp-btn-lg">Masuk ke Sistem POS</a>
-                    <a href="portal/index.php" class="lp-btn lp-btn-outline-light lp-btn-lg">Buka Portal Pelanggan</a>
+                    <a href="login.php" class="lp-btn lp-btn-white lp-btn-lg">Masuk Sekarang</a>
+                    <a href="login.php?tab=register" class="lp-btn lp-btn-outline-light lp-btn-lg">Daftar Akun Baru</a>
                 </div>
             </div>
         </div>
@@ -1326,10 +1331,10 @@ if (isLoggedIn()) {
     <!-- Footer -->
     <footer class="lp-footer">
         <div class="lp-container lp-footer-inner">
-            <div>&copy; <?php echo date('Y'); ?> <?php echo htmlspecialchars(APP_NAME); ?>. Solusi Terpadu Pet Shop, Salon &amp; Pet Hotel.</div>
+            <div>&copy; <?php echo date('Y'); ?> PetCare. Layanan Terpadu Pet Shop, Perawatan &amp; Pet Hotel.</div>
             <div class="lp-footer-links">
-                <a href="login.php">Login Staf</a>
-                <a href="portal/index.php">Portal Pelanggan</a>
+                <a href="login.php">Masuk</a>
+                <a href="login.php?tab=register">Daftar Akun</a>
             </div>
         </div>
     </footer>
