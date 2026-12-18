@@ -2,9 +2,9 @@
 
 class OAuthHelper {
     public static function getGoogleConfig() {
-        $clientId = trim((string)(getenv('GOOGLE_CLIENT_ID') ?: ''));
-        $clientSecret = trim((string)(getenv('GOOGLE_CLIENT_SECRET') ?: ''));
-        $redirectUri = trim((string)(getenv('GOOGLE_REDIRECT_URI') ?: (rtrim(BASE_URL, '/') . '/oauth_callback.php?provider=google')));
+        $clientId = trim(appEnv('GOOGLE_CLIENT_ID'));
+        $clientSecret = trim(appEnv('GOOGLE_CLIENT_SECRET'));
+        $redirectUri = trim(appEnv('GOOGLE_REDIRECT_URI', rtrim(BASE_URL, '/') . '/oauth_callback.php?provider=google'));
 
         return [
             'configured' => ($clientId !== '' && $clientSecret !== '' && stripos($clientId, 'ISI_') !== 0),
@@ -15,16 +15,16 @@ class OAuthHelper {
     }
 
     public static function getAppleConfig() {
-        $clientId = trim((string)(getenv('APPLE_CLIENT_ID') ?: ''));
-        $teamId = trim((string)(getenv('APPLE_TEAM_ID') ?: ''));
-        $keyId = trim((string)(getenv('APPLE_KEY_ID') ?: ''));
-        $privateKey = trim((string)(getenv('APPLE_PRIVATE_KEY') ?: ''));
-        $privateKeyPath = trim((string)(getenv('APPLE_PRIVATE_KEY_PATH') ?: ''));
+        $clientId = trim(appEnv('APPLE_CLIENT_ID'));
+        $teamId = trim(appEnv('APPLE_TEAM_ID'));
+        $keyId = trim(appEnv('APPLE_KEY_ID'));
+        $privateKey = trim(appEnv('APPLE_PRIVATE_KEY'));
+        $privateKeyPath = trim(appEnv('APPLE_PRIVATE_KEY_PATH'));
         if ($privateKey === '' && $privateKeyPath !== '' && is_file($privateKeyPath)) {
             $privateKey = trim((string)file_get_contents($privateKeyPath));
         }
         $privateKey = str_replace('\n', "\n", $privateKey);
-        $redirectUri = trim((string)(getenv('APPLE_REDIRECT_URI') ?: (rtrim(BASE_URL, '/') . '/oauth_callback.php?provider=apple')));
+        $redirectUri = trim(appEnv('APPLE_REDIRECT_URI', rtrim(BASE_URL, '/') . '/oauth_callback.php?provider=apple'));
 
         return [
             'configured' => ($clientId !== '' && $teamId !== '' && $keyId !== '' && $privateKey !== '' && stripos($clientId, 'ISI_') !== 0),

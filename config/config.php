@@ -10,10 +10,26 @@ if (is_file($envFile) && is_readable($envFile)) {
         list($envKey, $envVal) = explode('=', $line, 2);
         $envKey = trim($envKey);
         $envVal = trim($envVal, " \t\n\r\0\x0B\"'");
-        if ($envKey !== '' && getenv($envKey) === false) {
-            putenv("{$envKey}={$envVal}");
+        if ($envKey !== '' && !isset($_ENV[$envKey]) && getenv($envKey) === false) {
             $_ENV[$envKey] = $envVal;
+            $_SERVER[$envKey] = $envVal;
+            if (function_exists('putenv')) {
+                @putenv("{$envKey}={$envVal}");
+            }
         }
+    }
+}
+
+if (!function_exists('appEnv')) {
+    function appEnv($key, $default = '') {
+        if (isset($_ENV[$key]) && $_ENV[$key] !== '') {
+            return (string)$_ENV[$key];
+        }
+        if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') {
+            return (string)$_SERVER[$key];
+        }
+        $val = getenv($key);
+        return ($val !== false && $val !== '') ? (string)$val : $default;
     }
 }
 
@@ -23,7 +39,7 @@ $isHttpsRequest = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTT
     || ((int)($_SERVER['SERVER_PORT'] ?? 80) === 443);
 
 if (!defined('BASE_URL')) {
-    $envBaseUrl = trim((string)(getenv('APP_URL') ?: ''));
+    $envBaseUrl = trim(appEnv('APP_URL'));
     if ($envBaseUrl !== '') {
         define('BASE_URL', rtrim($envBaseUrl, '/') . '/');
     } else {

@@ -24,14 +24,14 @@ class Mailer {
             }
         }
 
-        $this->resendApiKey = trim((string)(getenv('RESEND_API_KEY') ?: ''));
-        $this->host = trim((string)((getenv('SMTP_HOST') ?: '') ?: ($settings['smtp_host'] ?? '')));
-        $this->port = (int)((getenv('SMTP_PORT') ?: '') ?: ($settings['smtp_port'] ?? 587));
-        $this->username = trim((string)((getenv('SMTP_USER') ?: '') ?: ($settings['smtp_username'] ?? '')));
-        $this->password = (string)((getenv('SMTP_PASS') ?: '') ?: ($settings['smtp_password'] ?? ''));
-        $this->encryption = strtolower(trim((string)((getenv('SMTP_ENCRYPTION') ?: '') ?: ($settings['smtp_encryption'] ?? 'tls'))));
-        $this->fromEmail = trim((string)((getenv('SMTP_FROM_EMAIL') ?: (getenv('PETCARE_FROM_EMAIL') ?: '')) ?: ($settings['smtp_from_email'] ?? ($this->username ?: 'noreply@petcare.local'))));
-        $this->fromName = trim((string)((getenv('SMTP_FROM_NAME') ?: (getenv('PETCARE_FROM_NAME') ?: '')) ?: ($settings['nama_toko'] ?? 'PetCare')));
+        $this->resendApiKey = trim(appEnv('RESEND_API_KEY'));
+        $this->host = trim(appEnv('SMTP_HOST') ?: ($settings['smtp_host'] ?? ''));
+        $this->port = (int)(appEnv('SMTP_PORT') ?: ($settings['smtp_port'] ?? 587));
+        $this->username = trim(appEnv('SMTP_USER') ?: ($settings['smtp_username'] ?? ''));
+        $this->password = (string)(appEnv('SMTP_PASS') ?: ($settings['smtp_password'] ?? ''));
+        $this->encryption = strtolower(trim(appEnv('SMTP_ENCRYPTION') ?: ($settings['smtp_encryption'] ?? 'tls')));
+        $this->fromEmail = trim(appEnv('SMTP_FROM_EMAIL') ?: appEnv('PETCARE_FROM_EMAIL') ?: ($settings['smtp_from_email'] ?? ($this->username ?: 'noreply@petcare.local')));
+        $this->fromName = trim(appEnv('SMTP_FROM_NAME') ?: appEnv('PETCARE_FROM_NAME') ?: ($settings['nama_toko'] ?? 'PetCare'));
     }
 
     public function isLocalEnvironment() {
