@@ -55,6 +55,14 @@ CREATE TABLE IF NOT EXISTS email_outbox (
     INDEX idx_outbox_email (to_email, created_at)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS notifikasi_dibaca (
+    id_customer INT NOT NULL,
+    notif_key VARCHAR(80) NOT NULL,
+    read_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_customer, notif_key),
+    FOREIGN KEY (id_customer) REFERENCES customer(id_customer) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- 3. Entitas Hewan Peliharaan (Child of Customer)
 CREATE TABLE IF NOT EXISTS hewan_peliharaan (
     id_hewan INT AUTO_INCREMENT PRIMARY KEY,

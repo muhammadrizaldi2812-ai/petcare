@@ -40,7 +40,7 @@ if ($provider === 'google') {
 if ($provider === 'apple') {
     $cfg = OAuthHelper::getAppleConfig();
     if (!$cfg['configured']) {
-        $_SESSION['oauth_flash_error'] = 'Login dengan Apple belum aktif. Isi APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID, dan APPLE_PRIVATE_KEY di file .env terlebih dahulu.';
+        $_SESSION['oauth_flash_error'] = 'Maaf, fitur login dengan Apple saat ini belum tersedia. Silakan gunakan login dengan Google atau masuk menggunakan akun Anda.';
         header('Location: login.php');
         exit();
     }

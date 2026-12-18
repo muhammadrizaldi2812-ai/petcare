@@ -425,9 +425,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             padding: 12px !important;
         }
         .otp-target-badge {
-            background: #f0f9ff;
-            border: 1px solid #bae6fd;
-            color: #0369a1;
+            background: var(--color-primary-soft, #f0f9ff);
+            border: 1px solid var(--color-primary-border, #bae6fd);
+            color: var(--color-primary-dark, #0369a1);
             border-radius: 10px;
             padding: 10px 12px;
             font-size: 13px;
@@ -523,6 +523,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         .social-btn-google:hover {
             background: #f8fafc;
+            color: #0f172a;
             border-color: #94a3b8;
             transform: translateY(-1px);
             box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
@@ -534,6 +535,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         .social-btn-apple:hover {
             background: #1e293b;
+            color: #ffffff;
+            border-color: #1e293b;
             transform: translateY(-1px);
             box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
         }
@@ -553,7 +556,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <span>Layanan PetCare</span>
                 </div>
                 <div>
-                    <div style="width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, var(--color-primary, #0284c7) 0%, var(--color-primary-dark, #0369a1) 100%); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.45); margin-bottom: 10px;" aria-hidden="true">
+                    <div style="width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, var(--color-primary, #0284c7) 0%, var(--color-primary-dark, #0369a1) 100%); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px -4px var(--color-primary-shadow, rgba(2, 132, 199, 0.45)); margin-bottom: 10px;" aria-hidden="true">
                         <svg style="width: 26px; height: 26px; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24">
                             <circle cx="11" cy="4" r="2"></circle><circle cx="18" cy="8" r="2"></circle><circle cx="20" cy="16" r="2"></circle>
                             <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path>
@@ -600,7 +603,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         Masuk Akun
                     </button>
                     <button type="button" id="tabRegisterBtn" class="auth-tab <?php echo $activeView === 'register' ? 'active' : ''; ?>" onclick="switchAuthView('register')">
-                        Daftar Pelanggan
+                        Daftar Akun
                     </button>
                 </div>
 
@@ -610,7 +613,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="form-group">
                         <label for="identifier">Username / No. Telepon / Email</label>
                         <input type="text" id="identifier" name="identifier" required autocomplete="username"
-                               placeholder="Username staf atau No. WA / email pelanggan"
+                               placeholder="Masukkan username, no. telp, atau email"
                                value="<?php echo htmlspecialchars($identifier_val); ?>">
                     </div>
 
@@ -633,7 +636,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <input type="hidden" name="auth_action" value="request_otp">
                     <div class="otp-target-badge">
                         <strong>Lupa Password?</strong><br>
-                        Masukkan email, username staf, atau nomor telepon terdaftar. Sistem akan mengirim kode <strong>OTP 6 digit</strong> ke email akun Anda.
+                        Masukkan username, no. telp, atau email terdaftar. Sistem akan mengirim kode <strong>OTP 6 digit</strong> ke email akun Anda.
                     </div>
                     <div class="form-group">
                         <label for="recovery_identifier">Email / Username / No. Telepon</label>
@@ -723,11 +726,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     <div class="form-group">
                         <label for="reg_password">Password</label>
-                        <input type="password" id="reg_password" name="password" minlength="6" required autocomplete="new-password" placeholder="Minimal 6 karakter">
+                        <input type="password" id="reg_password" name="password" minlength="6" required autocomplete="off" data-lpignore="true" placeholder="Minimal 6 karakter">
                     </div>
                     <div class="form-group">
                         <label for="reg_confirm_password">Konfirmasi Password</label>
-                        <input type="password" id="reg_confirm_password" name="confirm_password" minlength="6" required autocomplete="new-password" placeholder="Ulangi password Anda">
+                        <input type="password" id="reg_confirm_password" name="confirm_password" minlength="6" required autocomplete="off" data-lpignore="true" placeholder="Ulangi password Anda">
                     </div>
                     <div class="form-group">
                         <label for="reg_alamat">Alamat Domisili</label>

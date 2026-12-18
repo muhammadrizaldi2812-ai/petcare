@@ -102,26 +102,18 @@ $my_pets = $customerModel->getPets($customer_id);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Anabul Saya - <?php echo APP_NAME; ?></title>
     <link rel="stylesheet" href="../assets/css/dynamic.php">
-    <link rel="stylesheet" href="../assets/css/portal.css?v=2.0">
+    <link rel="stylesheet" href="../assets/css/portal.css?v=2.2">
 </head>
 <body class="portal-body">
     <nav class="portal-nav">
         <a href="index.php" class="portal-logo">
             <span aria-hidden="true" style="display:inline-flex;align-items:center;"><svg style="width:19px;height:19px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"></circle><circle cx="18" cy="8" r="2"></circle><circle cx="20" cy="16" r="2"></circle><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path></svg></span> <?php echo APP_NAME; ?>
         </a>
-        <div class="portal-menu">
-            <a href="index.php" class="portal-link">Beranda</a>
-            <a href="my_pets.php" class="portal-link active">Anabul Saya</a>
-            <a href="track.php" class="portal-link">Live Tracking</a>
-            <a href="booking.php" class="portal-link">Booking Online</a>
-            <a href="pembayaran.php" class="portal-link">Pembayaran</a>
-            <a href="riwayat.php" class="portal-link">Riwayat Struk</a>
-            <a href="profil.php" class="portal-link">Profil</a>
-            <a href="index.php?action=logout" class="portal-link" style="color: #ef4444;">Keluar</a>
-        </div>
+        <?php require __DIR__ . '/_nav.php'; ?>
     </nav>
 
     <div class="portal-container">
+        <?php require __DIR__ . '/_subnav.php'; ?>
         <div class="portal-page-header">
             <div>
                 <h2>Profil Anabul Peliharaan</h2>

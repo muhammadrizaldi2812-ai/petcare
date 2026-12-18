@@ -40,7 +40,7 @@ if (!defined('BASE_URL')) {
     }
 }
 if (!defined('APP_NAME')) {
-    define('APP_NAME', 'PetCare POS & Hotel Management');
+    define('APP_NAME', 'PetCare');
 }
 
 // Konfigurasi session

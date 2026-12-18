@@ -42,7 +42,7 @@ $active_stays = $inapModel->getCustomerBookings($customer_id);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal Mandiri Pelanggan - <?php echo APP_NAME; ?></title>
     <link rel="stylesheet" href="../assets/css/dynamic.php">
-    <link rel="stylesheet" href="../assets/css/portal.css?v=2.0">
+    <link rel="stylesheet" href="../assets/css/portal.css?v=2.2">
     <style>
         .track-header {
             display: flex;
@@ -162,19 +162,11 @@ $active_stays = $inapModel->getCustomerBookings($customer_id);
         <a href="index.php" class="portal-logo">
             <span aria-hidden="true" style="display:inline-flex;align-items:center;"><svg style="width:19px;height:19px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"></circle><circle cx="18" cy="8" r="2"></circle><circle cx="20" cy="16" r="2"></circle><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path></svg></span> <?php echo APP_NAME; ?>
         </a>
-        <div class="portal-menu">
-            <a href="index.php" class="portal-link active">Beranda</a>
-            <a href="my_pets.php" class="portal-link">Anabul Saya</a>
-            <a href="track.php" class="portal-link">Live Tracking</a>
-            <a href="booking.php" class="portal-link">Booking Online</a>
-            <a href="pembayaran.php" class="portal-link">Pembayaran</a>
-            <a href="riwayat.php" class="portal-link">Riwayat Struk</a>
-            <a href="profil.php" class="portal-link">Profil</a>
-            <a href="index.php?action=logout" class="portal-link" style="color: #ef4444;">Keluar</a>
-        </div>
+        <?php require __DIR__ . '/_nav.php'; ?>
     </nav>
 
     <div class="portal-container">
+        <?php require __DIR__ . '/_subnav.php'; ?>
         <!-- Dashboard Pelanggan Setelah Login -->
             <div class="portal-card portal-hero-banner">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px;">
@@ -183,7 +175,7 @@ $active_stays = $inapModel->getCustomerBookings($customer_id);
                             Halo, <?php echo htmlspecialchars($_SESSION['customer_nama']); ?>!
                         </h2>
                         <p style="margin: 0; color: rgba(255, 255, 255, 0.85); font-size: 0.95rem;">
-                            Selamat datang di Portal Layanan Mandiri PetCare. Pantau kondisi anabul kesayangan secara real-time.
+                            Pantau kondisi dan jadwal anabul Anda secara real-time.
                         </p>
                     </div>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
@@ -213,9 +205,9 @@ $active_stays = $inapModel->getCustomerBookings($customer_id);
             <div class="track-header">
                 <div class="track-title-wrap">
                     <span class="track-live-dot" aria-hidden="true"></span>
-                    <h3 style="margin: 0; color: #0f172a;">Live Tracking Penitipan (<?php echo count($live_stays); ?> Aktif)</h3>
+                    <h3 style="margin: 0; color: #0f172a;">Live Tracking (<?php echo count($live_stays); ?> Aktif)</h3>
                 </div>
-                <a href="track.php" style="color: var(--portal-primary); font-weight: 600; font-size: 0.9rem; text-decoration: none;">Buka Live Tracking Lengkap &rarr;</a>
+                <a href="track.php" style="color: var(--portal-primary); font-weight: 600; font-size: 0.9rem; text-decoration: none; white-space: nowrap;">Selengkapnya &rarr;</a>
             </div>
 
             <?php if (!empty($live_stays)): ?>
@@ -302,18 +294,21 @@ $active_stays = $inapModel->getCustomerBookings($customer_id);
                         <svg style="width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.9; fill: none;" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"></path><path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"></path></svg>
                     </span>
                     <div>
-                        <div style="font-weight: 700; color: #0f172a; font-size: 0.95rem;">Belum ada penitipan aktif saat ini</div>
-                        <div style="font-size: 0.84rem; color: #64748b;">Status kamar, tahap perawatan, dan hitung mundur penjemputan akan muncul otomatis di sini saat anabul menginap.</div>
+                        <div style="font-weight: 700; color: #0f172a; font-size: 0.95rem;">Belum ada penitipan aktif</div>
+                        <div style="font-size: 0.84rem; color: #64748b;">Status kamar dan jadwal penjemputan akan tampil di sini saat anabul menginap.</div>
                     </div>
                 </div>
-                <a href="booking.php" class="portal-btn" style="padding: 9px 16px; font-size: 0.86rem;">Booking Pet Hotel</a>
+                <a href="booking.php" class="portal-btn" style="padding: 9px 16px; font-size: 0.86rem;">Booking</a>
             </div>
             <?php endif; ?>
 
             <!-- Grid Ringkasan Anabul -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                <h3 style="margin: 0; color: #0f172a;">Profil Anabul Saya (<?php echo count($my_pets); ?> Ekor)</h3>
-                <a href="my_pets.php" style="color: var(--portal-primary); font-weight: 600; text-decoration: none;">+ Daftarkan Anabul Baru</a>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px;">
+                <h3 style="margin: 0; color: #0f172a;">Anabul Saya (<?php echo count($my_pets); ?>)</h3>
+                <a href="my_pets.php" style="color: var(--portal-primary); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>Tambah</span>
+                </a>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 20px; margin-bottom: 30px;">
@@ -344,7 +339,7 @@ $active_stays = $inapModel->getCustomerBookings($customer_id);
 
                     <div style="margin-top: 15px; border-top: 1px solid #f1f5f9; padding-top: 10px; display: flex; justify-content: space-between;">
                         <a href="booking.php?pet_id=<?php echo $pet['id_hewan']; ?>" style="font-size: 0.85rem; color: var(--portal-primary); font-weight: 600; text-decoration: none;">
-                            <svg style="width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none;vertical-align:-2px;margin-right:4px;" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"></path><path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"></path></svg> Reservasi Inap &rarr;
+                            <svg style="width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none;vertical-align:-2px;margin-right:4px;" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"></path><path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"></path></svg> Booking &rarr;
                         </a>
                     </div>
                 </div>
@@ -352,8 +347,11 @@ $active_stays = $inapModel->getCustomerBookings($customer_id);
 
                 <?php if (empty($my_pets)): ?>
                 <div style="grid-column: 1 / -1; background: white; padding: 30px; text-align: center; border-radius: 12px; border: 1px dashed #cbd5e1;">
-                    <p style="color: #64748b; margin-bottom: 15px;">Anda belum mendaftarkan hewan peliharaan.</p>
-                    <a href="my_pets.php" class="portal-btn">+ Daftarkan Anabul Pertama</a>
+                    <p style="color: #64748b; margin-bottom: 15px;">Belum ada data anabul.</p>
+                    <a href="my_pets.php" class="portal-btn" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>Tambah</span>
+                    </a>
                 </div>
                 <?php endif; ?>
             </div>

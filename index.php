@@ -16,7 +16,7 @@ if (isCustomerLoggedIn()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PetCare - Layanan Pet Shop, Perawatan &amp; Pet Hotel</title>
+    <title>PetCare</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -368,7 +368,7 @@ if (isCustomerLoggedIn()) {
             overflow: hidden;
             border: 4px solid #ffffff;
             box-shadow: 0 24px 54px -18px rgba(15, 23, 42, 0.22);
-            background: #e0f2fe;
+            background: var(--color-primary-soft, #e0f2fe);
             aspect-ratio: 4 / 3;
         }
 
@@ -855,34 +855,126 @@ if (isCustomerLoggedIn()) {
 
         /* Footer */
         .lp-footer {
-            padding: 36px 0;
+            padding: 44px 0 28px;
             border-top: 1px solid var(--lp-border);
-            background: var(--lp-bg);
+            background: var(--lp-surface);
             color: var(--lp-muted);
-            font-size: 0.88rem;
+            font-size: 0.96rem;
         }
 
-        .lp-footer-inner {
+        .lp-footer-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 0.8fr 0.9fr 1.3fr;
+            gap: 28px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid var(--lp-border);
+        }
+
+        .lp-footer-desc {
+            margin: 10px 0 0;
+            max-width: 290px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .lp-footer-socials {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
         }
 
-        .lp-footer-links {
+        .lp-social-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            border: 1px solid var(--lp-border);
+            background: var(--lp-bg);
+            color: var(--lp-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.16s ease;
+        }
+
+        .lp-social-btn:hover {
+            color: var(--lp-primary);
+            border-color: var(--color-primary-border, rgba(2, 132, 199, 0.35));
+            background: var(--lp-primary-soft);
+        }
+
+        .lp-newsletter-desc {
+            margin: 0 0 12px;
+            font-size: 0.93rem;
+            line-height: 1.5;
+        }
+
+        .lp-newsletter-form {
             display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
+            gap: 8px;
         }
 
-        .lp-footer-links a {
+        .lp-newsletter-form input[type="email"] {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 12px;
+            border: 1px solid var(--lp-border);
+            border-radius: 10px;
+            background: var(--lp-bg);
+            color: var(--lp-ink);
+            font: inherit;
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .lp-newsletter-form input[type="email"]:focus {
+            border-color: var(--lp-primary);
+            box-shadow: 0 0 0 3px var(--lp-primary-soft);
+            background: #ffffff;
+        }
+
+        .lp-newsletter-msg {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #059669;
+            display: none;
+        }
+
+        .lp-footer-title {
+            margin: 0 0 12px;
+            color: var(--lp-ink);
+            font-size: 0.98rem;
+            font-weight: 700;
+        }
+
+        .lp-footer-col-links {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            font-size: 0.94rem;
+        }
+
+        .lp-footer-col-links a {
             color: var(--lp-muted);
             text-decoration: none;
             font-weight: 500;
+            transition: color 0.16s ease;
         }
 
-        .lp-footer-links a:hover { color: var(--lp-ink); }
+        .lp-footer-col-links a:hover { color: var(--lp-ink); }
+
+        .lp-footer-bottom {
+            padding-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+        }
 
         .lp-cta-avatars {
             display: inline-flex;
@@ -935,13 +1027,14 @@ if (isCustomerLoggedIn()) {
             .lp-pricing-grid { grid-template-columns: repeat(2, 1fr); }
             .lp-stats { grid-template-columns: repeat(2, 1fr); }
             .lp-span-7, .lp-span-5, .lp-span-6 { grid-column: span 12; }
+            .lp-footer-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
         @media (max-width: 720px) {
             .lp-container { padding: 0 16px; }
-            .lp-nav-inner { height: 60px; gap: 10px; }
-            .lp-brand { font-size: 0.98rem; gap: 8px; }
-            .lp-brand-icon { width: 34px; height: 34px; min-width: 34px; min-height: 34px; border-radius: 9px; }
+            .lp-nav-inner { height: 64px; gap: 10px; }
+            .lp-brand { font-size: 1.3rem; gap: 11px; }
+            .lp-brand-icon { width: 38px; height: 38px; min-width: 38px; min-height: 38px; border-radius: 10px; }
             .lp-nav-links { display: none; }
             .lp-nav-actions { gap: 6px; flex-shrink: 0; }
             .lp-nav-actions .lp-btn { padding: 8px 12px; font-size: 0.82rem; border-radius: 10px; }
@@ -976,9 +1069,9 @@ if (isCustomerLoggedIn()) {
             .lp-cta-actions { flex-direction: column; }
             .lp-cta-actions .lp-btn { width: 100%; }
             .lp-cta-avatars img { width: 40px; height: 40px; }
-            .lp-footer { padding: 28px 0; }
-            .lp-footer-inner { flex-direction: column; text-align: center; gap: 12px; }
-            .lp-footer-links { justify-content: center; gap: 16px; }
+            .lp-footer { padding: 32px 0 24px; }
+            .lp-footer-grid { grid-template-columns: 1fr; gap: 24px; }
+            .lp-footer-bottom { flex-direction: column; text-align: center; gap: 6px; }
         }
 
         @media (max-width: 420px) {
@@ -1004,8 +1097,8 @@ if (isCustomerLoggedIn()) {
 
             <div class="lp-nav-links">
                 <a href="#kamar-hotel">Pet Hotel</a>
-                <a href="#fitur-utama">Layanan Digital</a>
-                <a href="login.php?tab=register">Daftar Akun</a>
+                <a href="#fitur-utama">Layanan</a>
+                <a href="#mulai-sekarang">Gabung</a>
             </div>
 
             <div class="lp-nav-actions">
@@ -1022,15 +1115,15 @@ if (isCustomerLoggedIn()) {
                 <div class="lp-hero-content">
                     <div class="lp-pill">
                         <span class="lp-pill-dot"></span>
-                        <span>Layanan Pet Shop, Perawatan &amp; Pet Hotel Digital</span>
+                        <span>Pet Shop &amp; Pet Hotel Digital</span>
                     </div>
 
                     <h1>
-                        Perawatan &amp; Pet Hotel <span class="lp-gradient-text">Lebih Mudah, Nyaman,</span> dan Terdigitalisasi
+                        Perawatan &amp; Pet Hotel <span class="lp-gradient-text">Lebih Mudah &amp; Nyaman</span>
                     </h1>
 
                     <p class="lp-hero-sub">
-                        Satu aplikasi digital untuk kebutuhan belanja pakan anabul, pemesanan kamar Pet Hotel transparan, hingga pemantauan kondisi anabul secara real-time langsung dari perangkat Anda.
+                        Belanja pakan, reservasi kamar Pet Hotel, hingga pantau kondisi anabul secara real-time dalam satu aplikasi.
                     </p>
 
                     <div class="lp-pet-chips">
@@ -1047,7 +1140,7 @@ if (isCustomerLoggedIn()) {
                                 <polyline points="10 17 15 12 10 7"></polyline>
                                 <line x1="15" x2="3" y1="12" y2="12"></line>
                             </svg>
-                            Masuk ke Akun
+                            Masuk
                         </a>
                         <a href="login.php?tab=register" class="lp-btn lp-btn-secondary lp-btn-lg">
                             <svg class="lp-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -1056,7 +1149,7 @@ if (isCustomerLoggedIn()) {
                                 <line x1="19" x2="19" y1="8" y2="14"></line>
                                 <line x1="22" x2="16" y1="11" y2="11"></line>
                             </svg>
-                            Daftar Sekarang
+                            Daftar
                         </a>
                     </div>
                 </div>
@@ -1066,7 +1159,7 @@ if (isCustomerLoggedIn()) {
                         <span class="lp-float-icon"><img src="assets/img/pet-cat-cozy.jpg" alt="Mochi"></span>
                         <div>
                             <div class="lp-float-title">Mochi &amp; Sahabat</div>
-                            <div class="lp-float-sub">Kamar Pet Hotel Nyaman</div>
+                            <div class="lp-float-sub">Pet Hotel Nyaman</div>
                         </div>
                     </div>
 
@@ -1082,8 +1175,8 @@ if (isCustomerLoggedIn()) {
                             </svg>
                         </span>
                         <div>
-                            <div class="lp-float-title">Perawatan Penuh Kasih</div>
-                            <div class="lp-float-sub">Pakan terukur &amp; ruang higienis</div>
+                            <div class="lp-float-title">Perawatan Terjaga</div>
+                            <div class="lp-float-sub">Pakan &amp; ruang higienis</div>
                         </div>
                     </div>
                 </div>
@@ -1092,19 +1185,19 @@ if (isCustomerLoggedIn()) {
             <div class="lp-stats">
                 <div class="lp-stat-card">
                     <div class="lp-stat-value">4 Pilihan Kamar</div>
-                    <div class="lp-stat-label">Small, Medium, Large hingga VIP ber-AC</div>
+                    <div class="lp-stat-label">Small hingga VIP ber-AC</div>
                 </div>
                 <div class="lp-stat-card">
                     <div class="lp-stat-value">Booking Online</div>
-                    <div class="lp-stat-label">Pesan kamar &amp; layanan cepat tanpa antre</div>
+                    <div class="lp-stat-label">Reservasi cepat tanpa antre</div>
                 </div>
                 <div class="lp-stat-card">
                     <div class="lp-stat-value">Live Tracking</div>
-                    <div class="lp-stat-label">Pantau status inap &amp; jadwal jemput real-time</div>
+                    <div class="lp-stat-label">Pantau status inap real-time</div>
                 </div>
                 <div class="lp-stat-card">
                     <div class="lp-stat-value">Struk Digital</div>
-                    <div class="lp-stat-label">Pembayaran praktis dengan riwayat tersimpan</div>
+                    <div class="lp-stat-label">Riwayat transaksi tersimpan</div>
                 </div>
             </div>
         </div>
@@ -1116,7 +1209,7 @@ if (isCustomerLoggedIn()) {
             <div class="lp-section-header">
                 <span class="lp-eyebrow">Pet Hotel</span>
                 <h2>Pilihan Kamar Pet Hotel</h2>
-                <p>Harga transparan per malam. Pilih ukuran dan fasilitas kamar terbaik sesuai kenyamanan anabul kesayangan Anda.</p>
+                <p>Tarif transparan per malam sesuai ukuran dan kenyamanan anabul Anda.</p>
             </div>
 
             <div class="lp-pricing-grid">
@@ -1128,17 +1221,17 @@ if (isCustomerLoggedIn()) {
                     <div class="lp-plan-body">
                         <div class="lp-plan-tier">Small</div>
                         <h3>Cozy Stay</h3>
-                        <p class="lp-plan-desc">Kamar nyaman dan tenang untuk anabul berukuran kecil.</p>
+                        <p class="lp-plan-desc">Kamar tenang untuk anabul berukuran kecil.</p>
                         <div class="lp-plan-price">
                             <span class="lp-plan-amount">Rp50.000</span>
                             <span class="lp-plan-unit">/ malam</span>
                         </div>
                         <ul class="lp-plan-list">
                             <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Ruang istirahat pribadi</span></li>
-                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Tempat makan dan minum</span></li>
-                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Pembersihan area kamar rutin</span></li>
+                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Makan &amp; minum</span></li>
+                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Pembersihan rutin</span></li>
                         </ul>
-                        <a href="login.php" class="lp-btn lp-btn-secondary lp-plan-cta">Reservasi Kamar</a>
+                        <a href="login.php" class="lp-btn lp-btn-secondary lp-plan-cta">Reservasi</a>
                     </div>
                 </article>
 
@@ -1150,17 +1243,17 @@ if (isCustomerLoggedIn()) {
                     <div class="lp-plan-body">
                         <div class="lp-plan-tier">Medium</div>
                         <h3>Comfort Stay</h3>
-                        <p class="lp-plan-desc">Ruang lebih lega untuk anabul berukuran sedang agar tetap aktif.</p>
+                        <p class="lp-plan-desc">Ruang lebih lega untuk anabul berukuran sedang.</p>
                         <div class="lp-plan-price">
                             <span class="lp-plan-amount">Rp75.000</span>
                             <span class="lp-plan-unit">/ malam</span>
                         </div>
                         <ul class="lp-plan-list">
                             <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Kamar lebih luas</span></li>
-                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Tempat makan dan minum</span></li>
-                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Pembersihan area kamar rutin</span></li>
+                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Makan &amp; minum</span></li>
+                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Pembersihan rutin</span></li>
                         </ul>
-                        <a href="login.php" class="lp-btn lp-btn-secondary lp-plan-cta">Reservasi Kamar</a>
+                        <a href="login.php" class="lp-btn lp-btn-secondary lp-plan-cta">Reservasi</a>
                     </div>
                 </article>
 
@@ -1172,17 +1265,17 @@ if (isCustomerLoggedIn()) {
                     <div class="lp-plan-body">
                         <div class="lp-plan-tier">Large</div>
                         <h3>Spacious Stay</h3>
-                        <p class="lp-plan-desc">Kamar ekstra lega untuk anabul ras besar yang butuh ruang gerak.</p>
+                        <p class="lp-plan-desc">Kamar ekstra lega untuk anabul ras besar.</p>
                         <div class="lp-plan-price">
                             <span class="lp-plan-amount">Rp110.000</span>
                             <span class="lp-plan-unit">/ malam</span>
                         </div>
                         <ul class="lp-plan-list">
-                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Ruang gerak lebih luas</span></li>
-                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Tempat makan dan minum</span></li>
-                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Pembersihan area kamar rutin</span></li>
+                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Ruang gerak luas</span></li>
+                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Makan &amp; minum</span></li>
+                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Pembersihan rutin</span></li>
                         </ul>
-                        <a href="login.php" class="lp-btn lp-btn-secondary lp-plan-cta">Reservasi Kamar</a>
+                        <a href="login.php" class="lp-btn lp-btn-secondary lp-plan-cta">Reservasi</a>
                     </div>
                 </article>
 
@@ -1195,15 +1288,15 @@ if (isCustomerLoggedIn()) {
                     <div class="lp-plan-body">
                         <div class="lp-plan-tier">VIP AC</div>
                         <h3>VIP Stay</h3>
-                        <p class="lp-plan-desc">Penginapan premium ber-AC dengan kenyamanan maksimal untuk anabul.</p>
+                        <p class="lp-plan-desc">Kamar premium ber-AC untuk kenyamanan maksimal.</p>
                         <div class="lp-plan-price">
                             <span class="lp-plan-amount">Rp175.000</span>
                             <span class="lp-plan-unit">/ malam</span>
                         </div>
                         <ul class="lp-plan-list">
-                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Kamar ber-AC suhu terjaga</span></li>
-                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Tempat makan dan minum</span></li>
-                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Pembersihan area kamar prioritas</span></li>
+                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Kamar ber-AC terjaga</span></li>
+                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Makan &amp; minum</span></li>
+                            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Pembersihan prioritas</span></li>
                         </ul>
                         <a href="login.php" class="lp-btn lp-btn-primary lp-plan-cta">Reservasi VIP</a>
                     </div>
@@ -1217,8 +1310,8 @@ if (isCustomerLoggedIn()) {
         <div class="lp-container">
             <div class="lp-section-header">
                 <span class="lp-eyebrow">Layanan Digital</span>
-                <h2>Pengalaman Merawat Anabul yang Lebih Praktis &amp; Transparan</h2>
-                <p>Semua kebutuhan anabul kesayangan—dari belanja pakan hingga penginapan nyaman—kini terhubung dalam satu platform digital.</p>
+                <h2>Semua Kebutuhan Anabul dalam Satu Platform</h2>
+                <p>Belanja pakan hingga pantau penginapan anabul secara lebih praktis dan transparan.</p>
             </div>
 
             <div class="lp-bento-grid">
@@ -1230,9 +1323,9 @@ if (isCustomerLoggedIn()) {
                             <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
                         </svg>
                     </div>
-                    <h3>Belanja Pakan &amp; Kebutuhan Anabul</h3>
+                    <h3>Belanja Pakan &amp; Kebutuhan</h3>
                     <p>
-                        Tersedia pilihan pakan kemasan utuh maupun porsi eceran higienis sesuai kebutuhan harian anabul Anda, lengkap dengan pencatatan struk digital yang rapi.
+                        Pilihan pakan kemasan utuh maupun eceran higienis dengan pencatatan struk digital yang rapi.
                     </p>
                     <div class="lp-bento-tags">
                         <span class="lp-tag">Pakan Berkualitas</span>
@@ -1249,13 +1342,13 @@ if (isCustomerLoggedIn()) {
                             <path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"></path>
                         </svg>
                     </div>
-                    <h3>Pet Hotel &amp; Reservasi Online</h3>
+                    <h3>Pet Hotel &amp; Reservasi</h3>
                     <p>
-                        Pilih tipe kamar dari Small hingga VIP ber-AC, atur preferensi pakan bawa sendiri atau disediakan, dan lakukan reservasi kapan saja dengan tarif transparan.
+                        Pilih kamar Small hingga VIP ber-AC dengan tarif transparan dan opsi pakan fleksibel.
                     </p>
                     <div class="lp-bento-tags">
                         <span class="lp-tag">Booking Cepat</span>
-                        <span class="lp-tag">Pilihan Pakan Fleksibel</span>
+                        <span class="lp-tag">Pakan Fleksibel</span>
                     </div>
                 </div>
 
@@ -1266,9 +1359,9 @@ if (isCustomerLoggedIn()) {
                             <path d="M12 18h.01"></path>
                         </svg>
                     </div>
-                    <h3>Profil Anabul &amp; Live Tracking</h3>
+                    <h3>Anabul &amp; Live Tracking</h3>
                     <p>
-                        Simpan data kesehatan, catatan alergi, dan kebiasaan anabul dalam satu akun, serta pantau status penitipan dan jadwal penjemputan secara real-time.
+                        Simpan data kesehatan serta alergi anabul dan pantau status penitipan secara real-time.
                     </p>
                     <div class="lp-bento-tags">
                         <span class="lp-tag">Profil Anabul</span>
@@ -1283,9 +1376,9 @@ if (isCustomerLoggedIn()) {
                             <path d="m9 12 2 2 4-4"></path>
                         </svg>
                     </div>
-                    <h3>Pembayaran Online &amp; Riwayat Tersimpan</h3>
+                    <h3>Pembayaran &amp; Riwayat</h3>
                     <p>
-                        Nikmati kemudahan pembayaran digital yang aman dan transparan dengan bukti transaksi serta riwayat perawatan yang selalu bisa diakses kembali kapan pun dibutuhkan.
+                        Pembayaran digital praktis dengan bukti transaksi dan riwayat perawatan yang selalu tersimpan.
                     </p>
                     <div class="lp-bento-tags">
                         <span class="lp-tag">Bayar Praktis</span>
@@ -1297,7 +1390,7 @@ if (isCustomerLoggedIn()) {
     </section>
 
     <!-- Bottom CTA -->
-    <section class="lp-section">
+    <section class="lp-section" id="mulai-sekarang">
         <div class="lp-container">
             <div class="lp-cta-box">
                 <span class="lp-cta-paw lp-cta-paw-left" aria-hidden="true">
@@ -1318,11 +1411,11 @@ if (isCustomerLoggedIn()) {
                     <img src="assets/img/pet-vip-suite.jpg" alt="Kucing Persia dan Kelinci">
                     <img src="assets/img/pet-dog-large.jpg" alt="Anjing Golden Retriever">
                 </div>
-                <h2>Siap Berikan Perawatan Terbaik untuk Anabul Anda?</h2>
-                <p>Masuk ke akun Anda untuk mulai memesan kamar Pet Hotel, memantau kondisi anabul secara real-time, atau daftar akun baru dalam hitungan detik.</p>
+                <h2>Siap Berikan Perawatan Terbaik?</h2>
+                <p>Masuk untuk memesan kamar Pet Hotel dan memantau kondisi anabul secara real-time.</p>
                 <div class="lp-cta-actions">
-                    <a href="login.php" class="lp-btn lp-btn-white lp-btn-lg">Masuk Sekarang</a>
-                    <a href="login.php?tab=register" class="lp-btn lp-btn-outline-light lp-btn-lg">Daftar Akun Baru</a>
+                    <a href="login.php" class="lp-btn lp-btn-white lp-btn-lg">Masuk</a>
+                    <a href="login.php?tab=register" class="lp-btn lp-btn-outline-light lp-btn-lg">Daftar Akun</a>
                 </div>
             </div>
         </div>
@@ -1330,11 +1423,66 @@ if (isCustomerLoggedIn()) {
 
     <!-- Footer -->
     <footer class="lp-footer">
-        <div class="lp-container lp-footer-inner">
-            <div>&copy; <?php echo date('Y'); ?> PetCare. Layanan Terpadu Pet Shop, Perawatan &amp; Pet Hotel.</div>
-            <div class="lp-footer-links">
-                <a href="login.php">Masuk</a>
-                <a href="login.php?tab=register">Daftar Akun</a>
+        <div class="lp-container">
+            <div class="lp-footer-grid">
+                <div>
+                    <a href="index.php" class="lp-brand">
+                        <span class="lp-brand-icon" aria-hidden="true">
+                            <svg class="lp-svg-icon" style="width: 20px; height: 20px;" viewBox="0 0 24 24">
+                                <circle cx="11" cy="4" r="2"></circle>
+                                <circle cx="18" cy="8" r="2"></circle>
+                                <circle cx="20" cy="16" r="2"></circle>
+                                <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path>
+                            </svg>
+                        </span>
+                        <span>PetCare</span>
+                    </a>
+                    <p class="lp-footer-desc">Layanan Pet Shop, perawatan harian, dan Pet Hotel digital untuk kenyamanan anabul Anda.</p>
+                    <div class="lp-footer-socials" aria-label="Media Sosial PetCare">
+                        <a href="#mulai-sekarang" class="lp-social-btn" aria-label="Instagram" title="Instagram">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+                        </a>
+                        <a href="#mulai-sekarang" class="lp-social-btn" aria-label="Facebook" title="Facebook">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                        </a>
+                        <a href="#mulai-sekarang" class="lp-social-btn" aria-label="WhatsApp" title="WhatsApp">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="lp-footer-title">Navigasi</h4>
+                    <div class="lp-footer-col-links">
+                        <a href="#kamar-hotel">Pet Hotel</a>
+                        <a href="#fitur-utama">Layanan</a>
+                        <a href="#mulai-sekarang">Gabung</a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="lp-footer-title">Akun &amp; Operasional</h4>
+                    <div class="lp-footer-col-links">
+                        <a href="login.php">Masuk</a>
+                        <a href="login.php?tab=register">Daftar Akun</a>
+                        <span>08.00 – 20.00 WIB</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="lp-footer-title">Newsletter</h4>
+                    <p class="lp-newsletter-desc">Dapatkan info promo &amp; tips terbaru seputar anabul.</p>
+                    <form class="lp-newsletter-form" id="newsletterForm">
+                        <input type="email" id="newsletterEmail" placeholder="Email Anda..." required aria-label="Email newsletter">
+                        <button type="submit" class="lp-btn lp-btn-primary" style="padding: 9px 14px; font-size: 0.84rem; flex-shrink: 0;">Kirim</button>
+                    </form>
+                    <div class="lp-newsletter-msg" id="newsletterMsg">Terima kasih! Email Anda telah terdaftar.</div>
+                </div>
+            </div>
+
+            <div class="lp-footer-bottom">
+                <div>&copy; <?php echo date('Y'); ?> PetCare.</div>
+                <div>Pet Shop, Perawatan &amp; Pet Hotel.</div>
             </div>
         </div>
     </footer>
@@ -1342,12 +1490,23 @@ if (isCustomerLoggedIn()) {
     <script>
         (function () {
             var hero = document.getElementById('heroSpotlight');
-            if (!hero) return;
-            hero.addEventListener('mousemove', function (e) {
-                var rect = hero.getBoundingClientRect();
-                hero.style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
-                hero.style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
-            });
+            if (hero) {
+                hero.addEventListener('mousemove', function (e) {
+                    var rect = hero.getBoundingClientRect();
+                    hero.style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
+                    hero.style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
+                });
+            }
+
+            var nlForm = document.getElementById('newsletterForm');
+            var nlMsg = document.getElementById('newsletterMsg');
+            if (nlForm && nlMsg) {
+                nlForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    nlMsg.style.display = 'block';
+                    nlForm.reset();
+                });
+            }
         })();
     </script>
 </body>

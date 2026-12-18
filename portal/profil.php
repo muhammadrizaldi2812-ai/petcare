@@ -125,7 +125,7 @@ $hiddenTx = (int)($txCounts['hidden_cnt'] ?? 0);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profil Akun - <?php echo APP_NAME; ?></title>
     <link rel="stylesheet" href="../assets/css/dynamic.php">
-    <link rel="stylesheet" href="../assets/css/portal.css?v=2.0">
+    <link rel="stylesheet" href="../assets/css/portal.css?v=2.2">
     <style>
         .prof-grid {
             display: grid;
@@ -190,19 +190,11 @@ $hiddenTx = (int)($txCounts['hidden_cnt'] ?? 0);
         <a href="index.php" class="portal-logo">
             <span aria-hidden="true" style="display:inline-flex;align-items:center;"><svg style="width:19px;height:19px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"></circle><circle cx="18" cy="8" r="2"></circle><circle cx="20" cy="16" r="2"></circle><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path></svg></span> <?php echo APP_NAME; ?>
         </a>
-        <div class="portal-menu">
-            <a href="index.php" class="portal-link">Beranda</a>
-            <a href="my_pets.php" class="portal-link">Anabul Saya</a>
-            <a href="track.php" class="portal-link">Live Tracking</a>
-            <a href="booking.php" class="portal-link">Booking Online</a>
-            <a href="pembayaran.php" class="portal-link">Pembayaran</a>
-            <a href="riwayat.php" class="portal-link">Riwayat Struk</a>
-            <a href="profil.php" class="portal-link active">Profil</a>
-            <a href="index.php?action=logout" class="portal-link" style="color: #ef4444;">Keluar</a>
-        </div>
+        <?php require __DIR__ . '/_nav.php'; ?>
     </nav>
 
     <div class="portal-container">
+        <?php require __DIR__ . '/_subnav.php'; ?>
         <div class="portal-page-header">
             <div>
                 <h2>Profil Pemilik Akun</h2>
@@ -310,6 +302,17 @@ $hiddenTx = (int)($txCounts['hidden_cnt'] ?? 0);
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <a href="index.php?action=logout" class="portal-btn prof-btn-danger-outline" style="width: 100%; padding: 12px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" x2="9" y1="12" y2="12"></line>
+                </svg>
+                Keluar dari Akun
+            </a>
         </div>
     </div>
 </body>
